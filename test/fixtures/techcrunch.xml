@@ -1,0 +1,376 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>TechCrunch</title>
+	<atom:link href="https://techcrunch.com/feed/" rel="self" type="application/rss+xml" />
+	<link>https://techcrunch.com/</link>
+	<description>Startup and Technology News</description>
+	<lastBuildDate>Thu, 03 Dec 2026 03:00:07 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=6.9.12</generator>
+
+<image>
+	<url>https://techcrunch.com/wp-content/uploads/2015/02/cropped-cropped-favicon-gradient.png?w=32</url>
+	<title>TechCrunch</title>
+	<link>https://techcrunch.com/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>OpenAI reverses Cursor cutoff after new deal with SpaceX</title>
+		<link>https://techcrunch.com/2026/12/02/openai-reverses-cursor-cutoff-after-new-deal-with-spacex/</link>
+		
+		<dc:creator><![CDATA[Julie Bort]]></dc:creator>
+		<pubDate>Thu, 03 Dec 2026 02:10:36 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[TC]]></category>
+		<category><![CDATA[OpenAI]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3194696</guid>
+
+					<description><![CDATA[Despite the long and rocky history of the leaders of these two companies, OpenAI has decided not to ditch Cursor after all.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>AI legal startup Manifest buys a boutique law firm, launching what could be a bigger roll-up trend</title>
+		<link>https://techcrunch.com/2026/12/02/ai-legal-startup-manifest-buys-a-boutique-law-firm-launching-what-could-be-a-bigger-roll-up-trend/</link>
+		
+		<dc:creator><![CDATA[Julie Bort]]></dc:creator>
+		<pubDate>Thu, 03 Dec 2026 01:44:59 +0000</pubDate>
+				<category><![CDATA[Startups]]></category>
+		<category><![CDATA[TC]]></category>
+		<category><![CDATA[Exclusive]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3194642</guid>
+
+					<description><![CDATA[AI has swooped into the legal industry in a major way. And now AI law firm Manifest, which raised a Series A in April, has bought a 14-year-old, established New York law firm.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Apple&#8217;s rocky iPhone Duo rollout continues with screen shortage at retail stores</title>
+		<link>https://techcrunch.com/2026/12/02/apples-rocky-iphone-duo-rollout-continues-with-screen-shortage-at-retail-stores/</link>
+		
+		<dc:creator><![CDATA[Lucas Ropek]]></dc:creator>
+		<pubDate>Wed, 02 Dec 2026 22:44:41 +0000</pubDate>
+				<category><![CDATA[Hardware]]></category>
+		<category><![CDATA[Apple]]></category>
+		<category><![CDATA[hardware]]></category>
+		<category><![CDATA[In Brief]]></category>
+		<category><![CDATA[iPhone Duo]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3194564</guid>
+
+					<description><![CDATA[The iPhone Duo's launch hasn't always been smooth, and a reported shortage of replacement parts for phones with cracked screens is the latest hiccup. Still, the Duo is a huge seller, and continues to gain traction in the foldables market.  ]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Jeff Dean&#8217;s new startup Discovery Loop raises whopping $1.2B seed</title>
+		<link>https://techcrunch.com/2026/12/02/jeff-deans-new-startup-discovery-loop-raises-whopping-1-2b-seed/</link>
+		
+		<dc:creator><![CDATA[Julie Bort]]></dc:creator>
+		<pubDate>Wed, 02 Dec 2026 21:42:03 +0000</pubDate>
+				<category><![CDATA[Startups]]></category>
+		<category><![CDATA[TC]]></category>
+		<category><![CDATA[Jeff Dean]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3194492</guid>
+
+					<description><![CDATA[The famed founder didn't divulge  details on the products Discover Loop hopes to sell, but did say the team built all of its own infrastructure from scratch using agents.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Waymo is opening its robotaxi services to teens in 6 more cities</title>
+		<link>https://techcrunch.com/2026/12/02/waymo-is-opening-its-robotaxi-services-to-teens-in-six-more-cities/</link>
+		
+		<dc:creator><![CDATA[Kirsten Korosec]]></dc:creator>
+		<pubDate>Wed, 02 Dec 2026 21:41:32 +0000</pubDate>
+				<category><![CDATA[Transportation]]></category>
+		<category><![CDATA[robotaxis]]></category>
+		<category><![CDATA[Waymo]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3194537</guid>
+
+					<description><![CDATA[Teens can now hail Waymo robotaxis in eight cities total. ]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Someone made a website to help you find your Spotify Wrapped Audio Twin</title>
+		<link>https://techcrunch.com/2026/12/02/someone-made-a-website-to-help-you-find-your-spotify-wrapped-audio-twin/</link>
+		
+		<dc:creator><![CDATA[Sarah Perez]]></dc:creator>
+		<pubDate>Wed, 02 Dec 2026 20:53:33 +0000</pubDate>
+				<category><![CDATA[Apps]]></category>
+		<category><![CDATA[Media & Entertainment]]></category>
+		<category><![CDATA[Spotify]]></category>
+		<category><![CDATA[spotify wrapped]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3194490</guid>
+
+					<description><![CDATA[Thousands of Spotify listeners are already using an unofficial matchmaking tool to track down their musical soulmates.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Bernie Sanders declares AI a &#8216;national emergency&#8217; and calls upon Congress to &#8216;prevent a catastrophe for humanity&#8217;</title>
+		<link>https://techcrunch.com/2026/12/02/bernie-sanders-declares-ai-a-national-emergency-and-calls-upon-congress-to-prevent-a-catastrophe-for-humanity/</link>
+		
+		<dc:creator><![CDATA[Amanda Silberling]]></dc:creator>
+		<pubDate>Wed, 02 Dec 2026 20:46:53 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Government & Policy]]></category>
+		<category><![CDATA[bernie sanders]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3194381</guid>
+
+					<description><![CDATA[The senator's warning comes at a time when AI is front of mind on Capitol Hill as Nvidia CEO Jensen Huang testifies before various legislators.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Flock to lay off 28% of its staff</title>
+		<link>https://techcrunch.com/2026/12/02/flock-to-lay-off-28-percent-of-its-staff/</link>
+		
+		<dc:creator><![CDATA[Lucas Ropek]]></dc:creator>
+		<pubDate>Wed, 02 Dec 2026 19:39:10 +0000</pubDate>
+				<category><![CDATA[Privacy]]></category>
+		<category><![CDATA[Security]]></category>
+		<category><![CDATA[Layoffs]]></category>
+		<category><![CDATA[flock safety]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3194440</guid>
+
+					<description><![CDATA[The public safety company, which already underwent a staff reduction in October, is cutting another large portion of its workforce. ]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Perplexity caught an autonomous AI hacker trying to steal tokens</title>
+		<link>https://techcrunch.com/2026/12/02/perplexity-caught-an-autonomous-ai-hacker-trying-to-steal-tokens/</link>
+		
+		<dc:creator><![CDATA[Russell Brandom]]></dc:creator>
+		<pubDate>Wed, 02 Dec 2026 19:29:16 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[cybersecurity]]></category>
+		<category><![CDATA[In Brief]]></category>
+		<category><![CDATA[Perplexity]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3194462</guid>
+
+					<description><![CDATA[The cyberattack targeting Perplexity was carried out using an open source harness called Cairn, similar to the widely used Artex hacking tool.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Mastodon redesigns its app, putting custom feeds in the spotlight</title>
+		<link>https://techcrunch.com/2026/12/02/mastodon-redesigns-its-app-putting-custom-feeds-in-the-spotlight/</link>
+		
+		<dc:creator><![CDATA[Sarah Perez]]></dc:creator>
+		<pubDate>Wed, 02 Dec 2026 19:10:51 +0000</pubDate>
+				<category><![CDATA[Apps]]></category>
+		<category><![CDATA[Social]]></category>
+		<category><![CDATA[social media]]></category>
+		<category><![CDATA[decentralized web]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3194421</guid>
+
+					<description><![CDATA[With its latest update and redesign, the decentralized social network is making it easier for users to curate what they see and take control of their social media experience.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Hacking group claims data breach at therapy platform LifeStance by mass-emailing patients</title>
+		<link>https://techcrunch.com/2026/12/02/hacking-group-claims-data-breach-at-therapy-platform-lifestance-by-mass-emailing-patients/</link>
+		
+		<dc:creator><![CDATA[Zack Whittaker]]></dc:creator>
+		<pubDate>Wed, 02 Dec 2026 19:08:06 +0000</pubDate>
+				<category><![CDATA[Security]]></category>
+		<category><![CDATA[cybersecurity]]></category>
+		<category><![CDATA[data breach]]></category>
+		<category><![CDATA[Exclusive]]></category>
+		<category><![CDATA[telehealth]]></category>
+		<category><![CDATA[therapy]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3194437</guid>
+
+					<description><![CDATA[An extortion gang claimed to have over 2 million patient records relating to patients who rely on the provider's platform.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Twitch CEO Dan Clancy is stepping down after nearly 4 years at the helm</title>
+		<link>https://techcrunch.com/2026/12/02/twitch-ceo-dan-clancy-is-stepping-down-after-nearly-four-years-at-the-helm/</link>
+		
+		<dc:creator><![CDATA[Aisha Malik]]></dc:creator>
+		<pubDate>Wed, 02 Dec 2026 18:35:45 +0000</pubDate>
+				<category><![CDATA[Media & Entertainment]]></category>
+		<category><![CDATA[Apps]]></category>
+		<category><![CDATA[Gaming]]></category>
+		<category><![CDATA[Social]]></category>
+		<category><![CDATA[Twitch]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3194420</guid>
+
+					<description><![CDATA[Clancy joined the platform in 2019 and became CEO in 2023, succeeding Twitch co-founder Emmett Shear. ]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>AI software factories still need human help, says Sonar CEO Tariq Shaukat</title>
+		<link>https://techcrunch.com/2026/12/02/ai-software-factories-still-need-human-help-says-sonar-ceo-tariq-shaukat/</link>
+		
+		<dc:creator><![CDATA[Russell Brandom]]></dc:creator>
+		<pubDate>Wed, 02 Dec 2026 17:02:00 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[ai coding]]></category>
+		<category><![CDATA[conference]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3194377</guid>
+
+					<description><![CDATA["At least for the foreseeable future, there's a huge role for human beings in making sure the coding agent has the right information and the right context."]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Android&#8217;s new voice broadcasting feature could make noisy places more accessible</title>
+		<link>https://techcrunch.com/2026/12/02/androids-new-voice-broadcasting-feature-could-make-noisy-places-more-accessible/</link>
+		
+		<dc:creator><![CDATA[Sarah Perez]]></dc:creator>
+		<pubDate>Wed, 02 Dec 2026 17:00:02 +0000</pubDate>
+				<category><![CDATA[Apps]]></category>
+		<category><![CDATA[Media & Entertainment]]></category>
+		<category><![CDATA[accessibility]]></category>
+		<category><![CDATA[Android]]></category>
+		<category><![CDATA[Google]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3194380</guid>
+
+					<description><![CDATA[Google's expanded support for Auracast could help Android users tune into airport or train station announcements, easily listen to muted TVs, and more.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Nvidia CEO Jensen Huang’s hearing in a word: Yikes</title>
+		<link>https://techcrunch.com/2026/12/02/nvidia-ceo-jensen-huangs-hearing-in-a-word-yikes/</link>
+		
+		<dc:creator><![CDATA[Rebecca Bellan]]></dc:creator>
+		<pubDate>Wed, 02 Dec 2026 16:55:23 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Enterprise]]></category>
+		<category><![CDATA[Government & Policy]]></category>
+		<category><![CDATA[AI chips]]></category>
+		<category><![CDATA[China]]></category>
+		<category><![CDATA[Jensen Huang]]></category>
+		<category><![CDATA[nvidia]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3194388</guid>
+
+					<description><![CDATA[In his 12-hour closed-door testimony, Huang admitted to chip diversion to China. He also testified that JD Vance had pressured Nvidia's board to reinstate him. ]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Instagram cracks down on undisclosed realistic AI-generated content</title>
+		<link>https://techcrunch.com/2026/12/02/instagram-cracks-down-on-undisclosed-realistic-ai-generated-content/</link>
+		
+		<dc:creator><![CDATA[Aisha Malik]]></dc:creator>
+		<pubDate>Wed, 02 Dec 2026 16:00:00 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Apps]]></category>
+		<category><![CDATA[Social]]></category>
+		<category><![CDATA[Instagram]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3193981</guid>
+
+					<description><![CDATA[AI-generated content that could be mistaken for an authentic photo needs to have an AI disclosure, the company says.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Uber rival Bolt to acquire Bird and Spin assets in North American expansion</title>
+		<link>https://techcrunch.com/2026/12/02/uber-rival-bolt-to-acquire-bird-and-spin-assets-in-north-america-expansion/</link>
+		
+		<dc:creator><![CDATA[Kirsten Korosec]]></dc:creator>
+		<pubDate>Wed, 02 Dec 2026 14:50:26 +0000</pubDate>
+				<category><![CDATA[Transportation]]></category>
+		<category><![CDATA[bird]]></category>
+		<category><![CDATA[Bolt]]></category>
+		<category><![CDATA[micromobility]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3194103</guid>
+
+					<description><![CDATA[Bolt, the Estonian transportation company,  is taking over some of Bird's permits in several U.S. cities, while numerous others are shutting down. ]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>OpenAI rolls out Dots agent to ChatGPT Plus</title>
+		<link>https://techcrunch.com/2026/12/02/openai-rolls-out-dots-agent-to-chatgpt-plus/</link>
+		
+		<dc:creator><![CDATA[Ivan Mehta]]></dc:creator>
+		<pubDate>Wed, 02 Dec 2026 14:35:00 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[ChatGPT]]></category>
+		<category><![CDATA[dots]]></category>
+		<category><![CDATA[OpenAI]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3194280</guid>
+
+					<description><![CDATA[OpenAI is also updating ChatGPT mobile app's design with a tab for dots.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>AWS is making Anthropic Claude available on-premises for the first time</title>
+		<link>https://techcrunch.com/2026/12/02/aws-is-making-anthropic-claude-available-on-premises-for-the-first-time/</link>
+		
+		<dc:creator><![CDATA[Julie Bort]]></dc:creator>
+		<pubDate>Wed, 02 Dec 2026 14:00:00 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Enterprise]]></category>
+		<category><![CDATA[Amazon]]></category>
+		<category><![CDATA[Anthropic]]></category>
+		<category><![CDATA[AWS]]></category>
+		<category><![CDATA[Claude]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3193596</guid>
+
+					<description><![CDATA[By becoming an option in AWS's fully managed AI Factories infrastructure, Anthropic is putting Claude into its customers' data centers for the first time.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Ambani&#8217;s Jio takes aim at the US enterprise AI market in $480M venture with Accenture</title>
+		<link>https://techcrunch.com/2026/12/02/ambanis-jio-takes-aim-at-the-u-s-enterprise-ai-market-in-480m-venture-with-accenture/</link>
+		
+		<dc:creator><![CDATA[Jagmeet Singh]]></dc:creator>
+		<pubDate>Wed, 02 Dec 2026 13:01:50 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Accenture]]></category>
+		<category><![CDATA[Mukesh Ambani]]></category>
+		<category><![CDATA[reliance jio]]></category>
+		<category><![CDATA[Jio Platforms]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3194281</guid>
+
+					<description><![CDATA[The venture will use Reliance's businesses to develop and test AI products and tap Accenture's global customer base to sell them.]]></description>
+		
+		
+		
+			</item>
+	</channel>
+</rss>

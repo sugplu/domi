@@ -1,0 +1,476 @@
+<?xml version="1.0" ?>
+<State><Center ID = "SAHB">
+<Dispatch ID = "CHCC">
+
+		<Log ID = "261204SA0676">
+			<LogTime>"Dec  4 2026  3:51PM"</LogTime>
+			<LogType>"1125-Traffic Hazard"</LogType>
+			<Location>"I80 W / Enterprise Blvd Ofr"</Location>
+			<LocationDesc>"WB ONR"</LocationDesc>
+			<Area>"Woodland"</Area>
+			<ThomasBrothers>""</ThomasBrothers>
+			<LATLON>"38575281:121571400"</LATLON>
+			<LogDetails>
+		<details>
+			<DetailTime>"Dec  4 2026  4:03PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  4:03PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  4:03PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  4:02PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  3:57PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  3:57PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  3:56PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  3:53PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  3:53PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  3:52PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details><units>
+			<UnitTime>"Dec  4 2026  3:57PM"</UnitTime>
+			<UnitDetail>"Unit Enroute"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  3:57PM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units></LogDetails></Log>
+
+		<Log ID = "261204GGFSP0107">
+			<LogTime>"Dec  4 2026  3:48PM"</LogTime>
+			<LogType>"1183-Trfc Collision-Unkn Inj"</LogType>
+			<Location>"I80 W / Red Top Rd Ofr"</Location>
+			<LocationDesc>"WB 80 JEO RED TOP"</LocationDesc>
+			<Area>"Solano FSP"</Area>
+			<ThomasBrothers>""</ThomasBrothers>
+			<LATLON>"38203970:122155046"</LATLON>
+			<LogDetails>
+		<details>
+			<DetailTime>"Dec  4 2026  4:02PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  4:02PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  3:59PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  3:58PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  3:48PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  3:48PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details><units>
+			<UnitTime>"Dec  4 2026  3:50PM"</UnitTime>
+			<UnitDetail>"Unit Enroute"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  3:50PM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units></LogDetails></Log>
+
+		<Log ID = "261204GGFSP0106">
+			<LogTime>"Dec  4 2026  3:47PM"</LogTime>
+			<LogType>"1179-Trfc Collision-1141 Enrt"</LogType>
+			<Location>"I80 E / Redwood St W Ofr"</Location>
+			<LocationDesc>"EB 80 JEO REDWOOD ST"</LocationDesc>
+			<Area>"Solano FSP"</Area>
+			<ThomasBrothers>""</ThomasBrothers>
+			<LATLON>"38123347:122229716"</LATLON>
+			<LogDetails>
+		<details>
+			<DetailTime>"Dec  4 2026  3:48PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  3:46PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  3:46PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details><units>
+			<UnitTime>"Dec  4 2026  4:01PM"</UnitTime>
+			<UnitDetail>"Unit At Scene"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  3:48PM"</UnitTime>
+			<UnitDetail>"Unit Enroute"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  3:48PM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units></LogDetails></Log>
+
+		<Log ID = "261204GGFSP0110">
+			<LogTime>"Dec  4 2026  4:01PM"</LogTime>
+			<LogType>"1182-Trfc Collision-No Inj"</LogType>
+			<Location>"Sr131 E Onr / Us101 N"</Location>
+			<LocationDesc>"TIBURON ONR TO NB 101"</LocationDesc>
+			<Area>"Marin FSP"</Area>
+			<ThomasBrothers>""</ThomasBrothers>
+			<LATLON>"37903123:122515557"</LATLON>
+			<LogDetails>
+		<details>
+			<DetailTime>"Dec  4 2026  4:00PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details></LogDetails></Log>
+
+		<Log ID = "261204GG1519">
+			<LogTime>"Dec  4 2026  3:59PM"</LogTime>
+			<LogType>"1182-Trfc Collision-No Inj"</LogType>
+			<Location>"Sr131 E Onr / Us101 N"</Location>
+			<LocationDesc>"TIBURON ONR TO NB 101"</LocationDesc>
+			<Area>"Marin"</Area>
+			<ThomasBrothers>""</ThomasBrothers>
+			<LATLON>"37903123:122515557"</LATLON>
+			<LogDetails>
+		<details>
+			<DetailTime>"Dec  4 2026  4:00PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  4:00PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details><units>
+			<UnitTime>"Dec  4 2026  4:02PM"</UnitTime>
+			<UnitDetail>"Unit Enroute"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  4:02PM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units></LogDetails></Log>
+
+		<Log ID = "261204CH0166">
+			<LogTime>"Dec  4 2026  4:01PM"</LogTime>
+			<LogType>"1179-Trfc Collision-1141 Enrt"</LogType>
+			<Location>"0 Sr99"</Location>
+			<LocationDesc>"NB 99 JSO FEATHER RIVER BRIDGE"</LocationDesc>
+			<Area>"Yuba Sutter"</Area>
+			<ThomasBrothers>""</ThomasBrothers>
+			<LATLON>"38898892:121584012"</LATLON>
+			<LogDetails>
+		<details>
+			<DetailTime>"Dec  4 2026  4:03PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  4:02PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  4:02PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  4:02PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details><units>
+			<UnitTime>"Dec  4 2026  4:03PM"</UnitTime>
+			<UnitDetail>"Unit Enroute"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  4:03PM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  4:03PM"</UnitTime>
+			<UnitDetail>"Unit Enroute"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  4:03PM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units></LogDetails></Log>
+
+		<Log ID = "261204SA0666">
+			<LogTime>"Dec  4 2026  3:43PM"</LogTime>
+			<LogType>"1125-Traffic Hazard"</LogType>
+			<Location>"Sr99 N / Jso Mingo Rd"</Location>
+			<LocationDesc>"NB 99 JSO MINGO"</LocationDesc>
+			<Area>"South Sac"</Area>
+			<ThomasBrothers>""</ThomasBrothers>
+			<LATLON>"38299917:121316699"</LATLON>
+			<LogDetails>
+		<details>
+			<DetailTime>"Dec  4 2026  3:44PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details><units>
+			<UnitTime>"Dec  4 2026  3:48PM"</UnitTime>
+			<UnitDetail>"Unit Enroute"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  3:48PM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units></LogDetails></Log>
+
+		<Log ID = "261204LA1929">
+			<LogTime>"Dec  4 2026  3:55PM"</LogTime>
+			<LogType>"1179-Trfc Collision-1141 Enrt"</LogType>
+			<Location>"I10 W / Francisquito Ave Ofr"</Location>
+			<LocationDesc>"WB 10 AT FRANCISQUITO"</LocationDesc>
+			<Area>"Baldwin Park"</Area>
+			<ThomasBrothers>""</ThomasBrothers>
+			<LATLON>"34069267:117969389"</LATLON>
+			<LogDetails>
+		<details>
+			<DetailTime>"Dec  4 2026  4:00PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  4:00PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  3:58PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  3:56PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  3:55PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  3:55PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  3:54PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details><units>
+			<UnitTime>"Dec  4 2026  3:57PM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units></LogDetails></Log>
+
+		<Log ID = "261204BC0774">
+			<LogTime>"Dec  4 2026  3:28PM"</LogTime>
+			<LogType>"1182-Trfc Collision-No Inj"</LogType>
+			<Location>"I805 S / Governor Dr"</Location>
+			<LocationDesc>""</LocationDesc>
+			<Area>"San Diego"</Area>
+			<ThomasBrothers>""</ThomasBrothers>
+			<LATLON>"32857701:117184450"</LATLON>
+			<LogDetails>
+		<details>
+			<DetailTime>"Dec  4 2026  3:30PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  3:30PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  3:29PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  3:29PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details><units>
+			<UnitTime>"Dec  4 2026  4:00PM"</UnitTime>
+			<UnitDetail>"Unit At Scene"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  4:00PM"</UnitTime>
+			<UnitDetail>"Unit Enroute"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  4:00PM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  3:39PM"</UnitTime>
+			<UnitDetail>"Unit Cleared"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  3:31PM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units></LogDetails></Log>
+
+		<Log ID = "261204SA0684">
+			<LogTime>"Dec  4 2026  3:59PM"</LogTime>
+			<LogType>"1125A-Animal Hazard"</LogType>
+			<Location>"I5 N / Jso Twin Cities Rd"</Location>
+			<LocationDesc>"NB 5 JSO TWIN CITIES"</LocationDesc>
+			<Area>"South Sac"</Area>
+			<ThomasBrothers>""</ThomasBrothers>
+			<LATLON>"38280278:121456930"</LATLON>
+			<LogDetails>
+		<details>
+			<DetailTime>"Dec  4 2026  4:01PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details><units>
+			<UnitTime>"Dec  4 2026  4:02PM"</UnitTime>
+			<UnitDetail>"Unit Enroute"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  4:02PM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units></LogDetails></Log>
+
+		<Log ID = "261204ST0232">
+			<LogTime>"Dec  4 2026  3:57PM"</LogTime>
+			<LogType>"1125A-Animal Hazard"</LogType>
+			<Location>"I5 N / Walnut Grove Rd Ofr"</Location>
+			<LocationDesc>"NB 5 JSO MOKELUMNE RIVER"</LocationDesc>
+			<Area>"Stockton"</Area>
+			<ThomasBrothers>""</ThomasBrothers>
+			<LATLON>"38222544:121428123"</LATLON>
+			<LogDetails>
+		<details>
+			<DetailTime>"Dec  4 2026  4:02PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  4:00PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026  3:58PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details><units>
+			<UnitTime>"Dec  4 2026  4:02PM"</UnitTime>
+			<UnitDetail>"Unit Enroute"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  4:02PM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units></LogDetails></Log>
+
+		<Log ID = "261204ZZ0001">
+			<LogTime>"Dec  4 2026  9:00AM"</LogTime>
+			<LogType>"SILVER-Missing Elderly"</LogType>
+			<Location>"Madeupville"</Location>
+			<LocationDesc>"PERSON NAME MUST NOT APPEAR"</LocationDesc>
+			<Area>"Made-up Area"</Area>
+			<ThomasBrothers>""</ThomasBrothers>
+			<LATLON>"33000000:118000000"</LATLON>
+			<LogDetails><details/><units>
+			<UnitTime>"Dec  4 2026  9:05AM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units></LogDetails></Log>
+
+		<Log ID = "261204ZZ0002">
+			<LogTime>"Dec  4 2026  3:30PM"</LogTime>
+			<LogType>"JUMPER"</LogType>
+			<Location>"Sr999 N / Madeup Ave Ofr"</Location>
+			<LocationDesc>"NB 999 AT MADEUP AVE"</LocationDesc>
+			<Area>"Made-up Valley"</Area>
+			<ThomasBrothers>""</ThomasBrothers>
+			<LATLON>"34000000:118000000"</LATLON>
+			<LogDetails><details/><units>
+			<UnitTime>"Dec  4 2026  3:35PM"</UnitTime>
+			<UnitDetail>"Unit Enroute"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  3:35PM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  3:34PM"</UnitTime>
+			<UnitDetail>"Unit Enroute"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  3:34PM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  3:33PM"</UnitTime>
+			<UnitDetail>"Unit Enroute"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  3:33PM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  3:32PM"</UnitTime>
+			<UnitDetail>"Unit Enroute"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  3:32PM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units></LogDetails></Log>
+
+		<Log ID = "261204SA0177">
+			<LogTime>"Dec  4 2026  6:48AM"</LogTime>
+			<LogType>"MZP-Assist CT with Maintenance"</LogType>
+			<Location>"Homeless Detail"</Location>
+			<LocationDesc>""</LocationDesc>
+			<Area>""</Area>
+			<ThomasBrothers>""</ThomasBrothers>
+			<LATLON>"0:0"</LATLON>
+			<LogDetails><details/><units>
+			<UnitTime>"Dec  4 2026  1:56PM"</UnitTime>
+			<UnitDetail>"Unit Cleared"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  1:48PM"</UnitTime>
+			<UnitDetail>"Unit Enroute"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  1:48PM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  3:26PM"</UnitTime>
+			<UnitDetail>"Unit Cleared"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026 10:33AM"</UnitTime>
+			<UnitDetail>"Unit Enroute"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026 10:33AM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026 10:10AM"</UnitTime>
+			<UnitDetail>"Unit Cleared"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  7:14AM"</UnitTime>
+			<UnitDetail>"Unit Enroute"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  7:14AM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026 10:12AM"</UnitTime>
+			<UnitDetail>"Unit Cleared"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  6:48AM"</UnitTime>
+			<UnitDetail>"Unit At Scene"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  6:48AM"</UnitTime>
+			<UnitDetail>"Unit Enroute"</UnitDetail></units><units>
+			<UnitTime>"Dec  4 2026  6:48AM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units></LogDetails></Log>
+
+		<Log ID = "261203SA1005">
+			<LogTime>"Dec  3 2026 11:14PM"</LogTime>
+			<LogType>"CHAINS-Chain Control"</LogType>
+			<Location>"Green Chains"</Location>
+			<LocationDesc>""</LocationDesc>
+			<Area>""</Area>
+			<ThomasBrothers>""</ThomasBrothers>
+			<LATLON>"0:0"</LATLON>
+			<LogDetails>
+		<details>
+			<DetailTime>"Dec  3 2026 11:15PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details><units>
+			<UnitTime>"Dec  3 2026 11:36PM"</UnitTime>
+			<UnitDetail>"Unit At Scene"</UnitDetail></units><units>
+			<UnitTime>"Dec  3 2026 11:36PM"</UnitTime>
+			<UnitDetail>"Unit Enroute"</UnitDetail></units><units>
+			<UnitTime>"Dec  3 2026 11:36PM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units></LogDetails></Log>
+
+		<Log ID = "261204SA0681">
+			<LogTime>"Dec  4 2026  3:58PM"</LogTime>
+			<LogType>"1182-Trfc Collision-No Inj"</LogType>
+			<Location>"3235 Arden Way"</Location>
+			<LocationDesc>""</LocationDesc>
+			<Area>"North Sac"</Area>
+			<ThomasBrothers>""</ThomasBrothers>
+			<LATLON>"38595854:121388929"</LATLON>
+			<LogDetails>
+		<details>
+			<DetailTime>"Dec  4 2026  3:58PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details><units>
+			<UnitTime>"Dec  4 2026  3:59PM"</UnitTime>
+			<UnitDetail>"Unit Assigned"</UnitDetail></units></LogDetails></Log>
+
+		<Log ID = "261204TK0101">
+			<LogTime>"Dec  4 2026  3:19PM"</LogTime>
+			<LogType>"CHAINS-Chain Control"</LogType>
+			<Location>"Truckee/ Gold Run/ South Lake"</Location>
+			<LocationDesc>"*CHAINS 12/4*"</LocationDesc>
+			<Area>"TK"</Area>
+			<ThomasBrothers>""</ThomasBrothers>
+			<LATLON>"0:0"</LATLON>
+			<LogDetails>
+		<details>
+			<DetailTime>"Dec  4 2026  3:20PM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details></LogDetails></Log>
+
+		<Log ID = "261204TK0003">
+			<LogTime>"Dec  4 2026 12:08AM"</LogTime>
+			<LogType>"CLOSURE-Closure of a Road"</LogType>
+			<Location>"2063 Hopi Ave"</Location>
+			<LocationDesc>"** CLOSURES 12/4 **"</LocationDesc>
+			<Area>"South Lake"</Area>
+			<ThomasBrothers>""</ThomasBrothers>
+			<LATLON>"38853592:120018746"</LATLON>
+			<LogDetails>
+		<details>
+			<DetailTime>"Dec  4 2026 12:09AM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details>
+		<details>
+			<DetailTime>"Dec  4 2026 12:08AM"</DetailTime>
+			<IncidentDetail>"[1] DISPATCH-NOTE-MUST-NOT-APPEAR WHI SEDAN VS BLK TRUCK"</IncidentDetail>
+		</details></LogDetails></Log>
+</Dispatch>
+</Center>
+</State>

@@ -1,0 +1,208 @@
+// Domi: Dominares' own AI. One Worker: static UI in public/ + API in src/.
+// Deploy is done by the owner (see README). Never log conversation text: observability is OFF.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "domi",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-30",
+  // Outbound fetch() always goes over the public internet (same-zone hosts like i5.dominares.org
+  // are reached through the I5/VEGAS service bindings instead).
+  "compatibility_flags": ["global_fetch_strictly_public"],
+
+  // Production lives only on the custom domain.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "domi.dominares.org", "custom_domain": true }],
+
+  // The Worker runs first for every request so it can add the CSP and other security headers.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+
+  "observability": { "enabled": false },
+
+  // CPU per request. Normal requests use a few milliseconds (the model calls are waiting, not CPU);
+  // this ceiling stops any one request from burning the 30 s default if a future bug lets it.
+  "limits": { "cpu_ms": 2000 },
+
+  "ai": { "binding": "AI" },
+
+  // Daily spending ledger, one SQLite-backed object per Pacific-time date.
+  "durable_objects": { "bindings": [{ "name": "BUDGET", "class_name": "Budget" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Budget"] }],
+
+  // Reports ("Report this answer", src/report.js): one KV entry each, deleted by KV 30 days after it was written.
+  // wrangler creates the namespace on the first deploy; its id is not kept in the public copy.
+  // The owner reads them with `node scripts/reports.mjs` (wrangler, with the owner's own sign-in).
+  "kv_namespaces": [{ "binding": "REPORTS" }],
+
+  // Per-IP limits (the period must be 10 or 60 seconds). Namespace ids are account-wide: keep them unique.
+  // RL_WIDE counts a whole IPv6 /48 across every API route (one network can't multiply its /64s), and the onion pool
+  // the same way (src/onion.js). RL_IMAGE also counts wrong onion keys, per address ("onion-key:" bucket).
+  "ratelimits": [
+    { "name": "RL_CHAT", "namespace_id": "730101", "simple": { "limit": 10, "period": 60 } },
+    { "name": "RL_IMAGE", "namespace_id": "730102", "simple": { "limit": 3, "period": 60 } },
+    { "name": "RL_VOICE", "namespace_id": "730103", "simple": { "limit": 6, "period": 60 } },
+    { "name": "RL_WIDE", "namespace_id": "730104", "simple": { "limit": 60, "period": 60 } }
+  ],
+
+  // Our own live road data. In local dev these are not connected and the code falls back to the
+  // public https://i5.dominares.org and https://vegas.dominares.org APIs.
+  // SEARCH: web search through our own Private Search Worker (search.dominares.org), its DomiSearch entrypoint
+  // (src/tools/websearch.js). No web address, no secret: only the words, the kind and how many go to it, and it
+  // keeps one number, today's count, under its own daily cap (DOMI_SEARCH_USD there, $0.50 = 100 searches).
+  // Deploy private-search with that entrypoint FIRST, then this. Without the binding web search is just not there.
+  "services": [
+    { "binding": "I5", "service": "i5-buddy" },
+    { "binding": "VEGAS", "service": "vegas-buddy" },
+    { "binding": "SEARCH", "service": "private-search", "entrypoint": "DomiSearch" }
+  ],
+
+  "vars": {
+    // The public launch (2026-12-03, the owner's decision): $3.00 a day in all, of which pictures at most
+    // $1.00 and speech at most 30,000 characters (about $0.90).
+    "DAILY_USD_CAP": "3.00",
+    "IMAGE_DAILY_USD_CAP": "1.00",
+    "VOICE_DAILY_CHARS": "30000",
+    // Each person's daily share (one IPv4 address, or one IPv6 /64): dollars, and voice characters. One person
+    // gets a sixtieth of the day's dollars (about 100 answers or 28 pictures) and a twentieth of its speech.
+    "IP_DAILY_USD_CAP": "0.05",
+    "IP_VOICE_DAILY_CHARS": "1500",
+    // An IPv6 network's daily share over all its /64s: a /56 (one home: three full shares) and a /48 (one
+    // site, or one block of a phone carrier's customers: nine full shares, 15% of the day).
+    "NET56_DAILY_USD_CAP": "0.15",
+    "NET48_DAILY_USD_CAP": "0.45",
+    "NET56_VOICE_DAILY_CHARS": "3000",
+    "NET48_VOICE_DAILY_CHARS": "6000",
+    // The last quarter of the day is kept for people who have spent under a cent today.
+    "NEWCOMER_SHARE": "0.25",
+    // Web searches (src/search-quota.js): the search server makes about 100 a day for all of Domi. One address may
+    // make 5 a day, an IPv6 /56 10, a /48 15; once 40 or fewer are left, only people who haven't searched yet today.
+    "SEARCH_PERSON_DAILY": "5",
+    "SEARCH_NET56_DAILY": "10",
+    "SEARCH_NET48_DAILY": "15",
+    "SEARCH_RESERVE": "40",
+    // The search server's day for Domi (its DOMI_SEARCH_USD / $0.005), assumed until its first answer of the day says
+    // its own numbers. Searches in flight count against it (src/search-quota.js).
+    "SEARCH_POOL": "100",
+    // Aura-2 voices for speech (English and Spanish).
+    "VOICE_EN": "asteria",
+    "VOICE_ES": "celeste",
+    "SITE_ORIGIN": "https://domi.dominares.org",
+    // Canvas: "on" lets an answer Domi built in the clean room carry an Open or Run button (the person's tap still
+    // runs it). Anything else turns every Open and Run off: builds answer with their code as text, and the page says
+    // Canvas is resting. (README, "The two rules".) Every environment has its own.
+    "CANVAS_RUN": "on",
+    // Domi over Tor (README, "Domi over Tor"; src/onion.js). A request is an onion request only when it carries the
+    // onion mirror's key, the Worker SECRET ONION_KEY (never a var: `npx wrangler secret put ONION_KEY`); without
+    // the secret no request is one. Onion requests share one pool: ONION_DAILY_USD a day and, like one IPv6 /48,
+    // 6,000 voice characters, 15 web searches, 40 reports and 60 API requests a minute, never the mirror's address's.
+    "ONION_DAILY_USD": "0.50",
+    // The onion address ("<56 letters and digits>.onion") once it works: every HTML page over https then sends
+    // Onion-Location, and /anonymous and /privacy show it. Empty: neither ("coming soon").
+    "ONION_ADDRESS": ""
+  },
+
+  "env": {
+    // The owner's first look: https://domi-preview.<account>.workers.dev (own budget, smaller cap).
+    "preview": {
+      "name": "domi-preview",
+      "workers_dev": true,
+      "preview_urls": false,
+      "routes": [],
+      "observability": { "enabled": false },
+      "ai": { "binding": "AI" },
+      "durable_objects": { "bindings": [{ "name": "BUDGET", "class_name": "Budget" }] },
+      "kv_namespaces": [{ "binding": "REPORTS" }],
+      "limits": { "cpu_ms": 2000 },
+      "ratelimits": [
+        { "name": "RL_CHAT", "namespace_id": "730111", "simple": { "limit": 10, "period": 60 } },
+        { "name": "RL_IMAGE", "namespace_id": "730112", "simple": { "limit": 3, "period": 60 } },
+        { "name": "RL_VOICE", "namespace_id": "730113", "simple": { "limit": 6, "period": 60 } },
+        { "name": "RL_WIDE", "namespace_id": "730114", "simple": { "limit": 60, "period": 60 } }
+      ],
+      // The same search server as production, and its same daily cap (preview's searches count with Domi's), so the
+      // preview address makes at most SEARCH_DAY_MAX (10) a day of them: it can't spend production's.
+      "services": [
+        { "binding": "I5", "service": "i5-buddy" },
+        { "binding": "VEGAS", "service": "vegas-buddy" },
+        { "binding": "SEARCH", "service": "private-search", "entrypoint": "DomiSearch" }
+      ],
+      "vars": {
+        "DAILY_USD_CAP": "0.25",
+        "IMAGE_DAILY_USD_CAP": "0.10",
+        "VOICE_DAILY_CHARS": "5000",
+        "IP_DAILY_USD_CAP": "0.05",
+        "IP_VOICE_DAILY_CHARS": "1500",
+        "NET56_DAILY_USD_CAP": "0.10",
+        "NET48_DAILY_USD_CAP": "0.20",
+        "NET56_VOICE_DAILY_CHARS": "3000",
+        "NET48_VOICE_DAILY_CHARS": "6000",
+        "NEWCOMER_SHARE": "0.25",
+        "SEARCH_PERSON_DAILY": "5",
+        "SEARCH_NET56_DAILY": "10",
+        "SEARCH_NET48_DAILY": "15",
+        "SEARCH_RESERVE": "40",
+        "SEARCH_POOL": "100",
+        "SEARCH_DAY_MAX": "10",
+        "VOICE_EN": "asteria",
+        "VOICE_ES": "celeste",
+        "SITE_ORIGIN": "https://domi.dominares.org",
+        "CANVAS_RUN": "on",
+        "ONION_DAILY_USD": "0.10",
+        "ONION_ADDRESS": ""
+      }
+    },
+
+    // Local only (`npm run dev:mock`): a fake AI, no AI binding, no spend. Never deploy this env.
+    "mock": {
+      "name": "domi-mock",
+      "workers_dev": true,
+      "preview_urls": false,
+      "routes": [],
+      "observability": { "enabled": false },
+      "durable_objects": { "bindings": [{ "name": "BUDGET", "class_name": "Budget" }] },
+      "kv_namespaces": [{ "binding": "REPORTS" }],
+      "ratelimits": [
+        { "name": "RL_CHAT", "namespace_id": "730121", "simple": { "limit": 120, "period": 60 } },
+        { "name": "RL_IMAGE", "namespace_id": "730122", "simple": { "limit": 10, "period": 60 } },
+        { "name": "RL_VOICE", "namespace_id": "730123", "simple": { "limit": 10, "period": 60 } },
+        { "name": "RL_WIDE", "namespace_id": "730124", "simple": { "limit": 600, "period": 60 } }
+      ],
+      "vars": {
+        "MOCK_AI": "1",
+        // Web search from the stand-in in src/mock-search.js: sample results and drawn pictures, no second Worker.
+        "MOCK_SEARCH": "1",
+        "DAILY_USD_CAP": "3.00",
+        "IMAGE_DAILY_USD_CAP": "1.00",
+        "VOICE_DAILY_CHARS": "30000",
+        // The UI test runs everything from one address: give it the whole day.
+        "IP_DAILY_USD_CAP": "3.00",
+        "IP_VOICE_DAILY_CHARS": "30000",
+        "NET56_DAILY_USD_CAP": "3.00",
+        "NET48_DAILY_USD_CAP": "3.00",
+        "NET56_VOICE_DAILY_CHARS": "30000",
+        "NET48_VOICE_DAILY_CHARS": "30000",
+        // Reports: production keeps the defaults in src/report.js (10 a person, 200 a day).
+        "REPORTS_PER_PERSON": "500",
+        "REPORTS_PER_DAY": "2000",
+        // Web searches: the same one address runs every search of the browser test.
+        "SEARCH_PERSON_DAILY": "1000",
+        "SEARCH_NET56_DAILY": "1000",
+        "SEARCH_NET48_DAILY": "1000",
+        // The stand-in's own day (src/mock-search.js MOCK_POOL).
+        "SEARCH_POOL": "5000",
+        "NEWCOMER_SHARE": "0.25",
+        "SITE_ORIGIN": "https://domi.dominares.org",
+        // (The browser test runs with it "on", then again with `--var CANVAS_RUN:off`.)
+        "CANVAS_RUN": "on",
+        "ONION_DAILY_USD": "3.00",
+        "ONION_ADDRESS": ""
+      }
+    }
+  }
+}

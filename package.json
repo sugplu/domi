@@ -1,0 +1,21 @@
+{
+  "name": "domi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Domi, Dominares' own AI: a public chat assistant on Cloudflare Workers AI.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:mock": "wrangler dev --env mock --port 8790",
+    "test": "vitest run",
+    "test:unit": "vitest run test/unit",
+    "test:int": "vitest run test/integration",
+    "ui:smoke": "node scripts/ui-smoke.mjs",
+    "assets": "node scripts/draw-assets.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.62.1",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.156.0"
+  }
+}

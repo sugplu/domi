@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070a">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/css/domi.css?v=5" integrity="sha384-jBT3g04KTTRUy//ZIs/LnBsOT74/YeaxwXwGbKpvkqqokBBVmeA4LNeH394Dzo7K">
+<script type="module" src="/js/inapp.js?v=1" integrity="sha384-9HNbqAeqFZD0SeGTFbTJOkRg1frAgDX1OswWEXmSosHYXU8yHe0iGe8GDL2tLhOG"></script>
+<script type="module" src="/js/private.js?v=2" integrity="sha384-FlSuxrOwC47B7wqwxO1zo9B1SURcLCL7PAx6AlgJDrkcFZqBFqNIEEGpVP7ANkWR"></script>
+<!-- integrity: written by scripts/integrity.mjs -->
+<link rel="modulepreload" href="/js/device.js" integrity="sha384-Au60cLX4HsAlscsKmuWuCcwCgoGHWxs9ceF1ZJzntEpIllkunOp5zVcoDz9G1Ovk">
+<link rel="modulepreload" href="/js/ui.js" integrity="sha384-wYInZZHNrqA9foYIzYY8/p6oTbzIyF+qmtehrGKIHsmi5TYavNACN8W8x9zTU0yT">
+<link rel="modulepreload" href="/js/markdown.js" integrity="sha384-lnoloZ1UPcKqyIzGvl2s0mkD+CVFg+eXBSZLwxx9IddFo4RWgUNLuBltPtgcMHVb">
+<title>What Domi sees · Domi</title>
+<meta name="description" content="A live receipt: what Domi's server read from your request just now, what it ignored, what it counts you under, and everything it keeps and for how long.">
+<link rel="canonical" href="https://domi.dominares.org/private">
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="dmark" viewBox="0 0 113 100"><g transform="translate(24.93 0) skewX(-14)" fill="currentColor"><path d="M0 0H20V80H60V100H0Z"/><path d="M28 0H64L88 24V76L68 96V20H28Z"/><path d="M35 41H53V59H35Z"/></g></symbol>
+</svg>
+<div class="sky" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="stars"></div></div>
+<header class="top"><div class="wrap bar"><a class="brand" href="/" aria-label="Domi home"><svg viewBox="0 0 113 100" aria-hidden="true"><use href="#dmark"/></svg><span class="word">DOMI</span></a><a class="btn btn-ghost" href="/">Ask Domi</a></div></header>
+<main class="page"><div class="wrap doc">
+  <p class="kicker">Private by design</p>
+  <h1>What Domi sees, right now.</h1>
+  <p>This page is not a promise, it is a receipt. Your browser just asked Domi's server one question: "what do you see of me, and what do you keep?" Everything in the boxes below is the server's answer for <strong>this</strong> request, worked out by the same code and the same numbers that run the chat. Nothing on this page is saved.</p>
+
+  <h2>You, as the server counts you</h2>
+  <div class="seen" id="you" aria-live="polite"><p class="seen-wait">Asking the server…</p></div>
+  <p>The address is how the internet delivers the answer back to you, so every website's network sees it. Domi's own code uses it for one thing: to make today's scrambled id, so one connection can't use up everybody's free share. The id is made with a random salt that exists only for that day and is deleted with the counts. After that, nobody (us included) can tie the id back to an address. The id changes every day. Through Domi's onion address (Tor), the server reads no address at all: you are counted in the onion pool with everyone else who comes that way, and this box shows the pool (see <a href="/privacy#tor">Use Domi over Tor</a>).</p>
+
+  <h2>What Domi's code read from this request</h2>
+  <div class="seen" id="read"></div>
+
+  <h2>What your browser sent that Domi never reads</h2>
+  <div class="seen" id="ignored"></div>
+  <p>Your browser sends these to every website. Domi's code has no line that reads what they say. This page checks only whether each one arrived.</p>
+
+  <h2>Where you are</h2>
+  <div class="seen" id="place"></div>
+  <p>Domi never asks your browser for your location (the page forbids it: see <code>geolocation=()</code> below). The network attaches a city-level guess to every request. Domi's code looks at it only for a chat or a daily brief you send after tapping <strong>Use my rough area</strong>, and New chat turns that off again. The daily brief shows San Diego weather (Domi's home) until you tap it.</p>
+
+  <h2>Your question never rides in the address</h2>
+  <div class="seen" id="query"></div>
+  <p>Links made by Domi's own pages carry a question behind the <code>#</code> (like <code>/#q=…</code>). A browser keeps that part to itself: it is never sent to our server or the network. Two older doors still put the question in the address once, where the network can see it before our server moves it behind the <code>#</code>: the ask box on dominares.org and version 1.1.0 of the iPhone app (shared text, Siri and widget questions). Typing in Domi itself never does.</p>
+
+  <h2>The rules your browser is given</h2>
+  <div class="seen" id="headers"></div>
+  <p>These are sent with every page. They tell your browser: load nothing from any other site, tell no other site where you came from, and never offer your location or camera to this page.</p>
+
+  <h2>Everything that is kept, and for how long</h2>
+  <div class="seen" id="kept"></div>
+
+  <h2>On this device, right now</h2>
+  <div class="seen" id="device" aria-live="polite"><p class="seen-wait">Looking in this browser…</p></div>
+  <p>This box is filled by your own browser, not by the server: it lists everything Domi's pages keep here. <strong>Memory</strong> is off until you turn it on in <strong>Privacy and memory</strong> (the + menu on the chat page). When it is on, your "About me" and "How I'd like answers" notes are kept in this browser only and go along with each question as that question's context; the server keeps them no longer than the question. A <strong>Private session</strong> (<a href="/#private">/#private</a>) writes nothing here at all.</p>
+  <p><button class="btn btn-ghost" id="eraseDevice" type="button">Erase everything Domi keeps in this browser</button></p>
+
+  <h2>Forget this chat</h2>
+  <p>Your chat lives only in your own browser tab. <strong>New chat</strong> (or <strong>Forget this chat</strong> in the + menu) wipes it from the tab, drops any photo or document you added, and turns your rough area off. There is no copy of the chat on our side to delete: the only thing we ever keep of a chat is a report, and only if you send one.</p>
+
+  <h2 id="search">Web search</h2>
+  <p>When you search the web in Domi, search words go to our own search server (search.dominares.org), which asks Brave Search for the results: the words you typed on the Search page, or in the chat the search words Domi writes from your question and the chat so far (with Memory on, they may use your notes). Never who you are: Brave sees our server, not you, and gets the words, never your address or any id for you. Our search server keeps only a count, how many searches Domi made that day for everybody together, and each search counts against your share of the day here, as an answer does: a few searches a day for each connection, shown above. Pictures in the results come to you through Domi itself.</p>
+
+  <h2>What this page can't promise</h2>
+  <ul>
+    <li><strong>The network sees your address.</strong> Domi runs on Cloudflare. Like any network that carries a web request, Cloudflare sees the address you connect from. If you want to hide that too, use a VPN or Tor, or Domi's onion address (see <a href="/privacy#tor">Use Domi over Tor</a>). The Cloudflare account that runs Domi can see which addresses visited and which pages they opened, not what you typed.</li>
+    <li><strong>The AI model reads what you send.</strong> Your message goes to open AI models running on Cloudflare Workers AI to make the answer. It is not sent with your address or any id.</li>
+    <li><strong>A scrambled id is still a count.</strong> During the day, the ledger knows that one connection used some of its share. It does not know what was asked.</li>
+    <li><strong>Search words reach Brave.</strong> When you search the web, Brave gets the search words from our server: yours, or in the chat the ones Domi writes from your question and the chat so far. What Brave does with them is up to Brave.</li>
+    <li><strong>Reports are kept</strong> for 30 days, only if you send one. See <a href="/privacy#reports">Privacy</a>.</li>
+  </ul>
+
+  <div class="card">
+    <p>Where everything goes, as a picture: <a href="/anonymous">Who can see what</a>. Every file this site serves, with its fingerprint: <a href="/code">Check the code</a>. The longer version in plain words is on the <a href="/privacy">Privacy</a> page. Questions? <a href="mailto:support@dominares.org">support@dominares.org</a>.</p>
+    <a class="btn btn-light" href="/">Back to Domi</a>
+  </div>
+</div></main>
+<footer class="foot"><div class="wrap fbar"><a class="made" href="https://dominares.org/" rel="noopener noreferrer"><svg viewBox="0 0 113 100" aria-hidden="true"><use href="#dmark"/></svg><span>Made by Dominares</span></a><nav class="flinks" aria-label="Footer"><a href="/private">What Domi sees</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:support@dominares.org">support@dominares.org</a></nav></div></footer>
+</body>
+</html>

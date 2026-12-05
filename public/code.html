@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070a">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/css/domi.css?v=5" integrity="sha384-jBT3g04KTTRUy//ZIs/LnBsOT74/YeaxwXwGbKpvkqqokBBVmeA4LNeH394Dzo7K">
+<script type="module" src="/js/inapp.js?v=1" integrity="sha384-9HNbqAeqFZD0SeGTFbTJOkRg1frAgDX1OswWEXmSosHYXU8yHe0iGe8GDL2tLhOG"></script>
+<script type="module" src="/js/code.js?v=1" integrity="sha384-w31ror0e0xfcYGXfIJoiXIruRoV0m9Ox6UgeKhNw+Pk0I7DKxRG2wpd+wY0LoHGh"></script>
+<title>Check the code · Domi</title>
+<meta name="description" content="Every file Domi's site serves, with its SHA-256. Your browser can fetch each one again and check it, right here.">
+<link rel="canonical" href="https://domi.dominares.org/code">
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="dmark" viewBox="0 0 113 100"><g transform="translate(24.93 0) skewX(-14)" fill="currentColor"><path d="M0 0H20V80H60V100H0Z"/><path d="M28 0H64L88 24V76L68 96V20H28Z"/><path d="M35 41H53V59H35Z"/></g></symbol>
+</svg>
+<div class="sky" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="stars"></div></div>
+<header class="top"><div class="wrap bar"><a class="brand" href="/" aria-label="Domi home"><svg viewBox="0 0 113 100" aria-hidden="true"><use href="#dmark"/></svg><span class="word">DOMI</span></a><a class="btn btn-ghost" href="/">Ask Domi</a></div></header>
+<main class="page"><div class="wrap doc">
+  <p class="kicker">Check the code</p>
+  <h1>Every file this site serves, and its fingerprint.</h1>
+  <p>Below is every file Domi's site sends to browsers, with its SHA-256 fingerprint. <strong>Check now</strong> makes your own browser fetch each file again, fresh, work out its fingerprint itself and compare. Every script and stylesheet on Domi's pages also carries an integrity hash, so your browser refuses to run a file that was changed on the way.</p>
+  <p><strong>This proves the front end only.</strong> It shows that the code your browser runs is the code listed here. The code that runs on Domi's server can't be checked from outside, and whoever runs Domi could change both the files and this list. When Domi's source is published, these fingerprints can be compared with it.</p>
+  <div class="code-sum">
+    <button class="btn btn-light" id="checkNow" type="button" disabled>Check now</button>
+    <span class="code-status" id="codeStatus" role="status" aria-live="polite">Loading the list…</span>
+  </div>
+  <div id="codeList"></div>
+  <p class="fine">The list is <a href="/code.json">/code.json</a>. It can't hold its own fingerprint, so it is the one file not in it. Anyone can compare it with a checkout of the code by running <code>node scripts/integrity.mjs --check</code>.</p>
+  <div class="card">
+    <p>How the rest fits together: <a href="/anonymous">How Domi keeps you anonymous</a> and <a href="/private">What Domi sees</a>.</p>
+    <a class="btn btn-light" href="/">Back to Domi</a>
+  </div>
+</div></main>
+<footer class="foot"><div class="wrap fbar"><a class="made" href="https://dominares.org/" rel="noopener noreferrer"><svg viewBox="0 0 113 100" aria-hidden="true"><use href="#dmark"/></svg><span>Made by Dominares</span></a><nav class="flinks" aria-label="Footer"><a href="/private">What Domi sees</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:support@dominares.org">support@dominares.org</a></nav></div></footer>
+</body>
+</html>

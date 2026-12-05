@@ -1,0 +1,275 @@
+{
+ "about": "Every file Domi's site serves from public/, at the address it is served from, with its size in bytes and its SHA-256, and the canvas shell the Worker serves. This proves the front end only. Written by scripts/integrity.mjs.",
+ "files": [
+  {
+   "path": "/404",
+   "file": "public/404.html",
+   "bytes": 2127,
+   "sha256": "9bc8e49b9e5652a06761beafc50e3eee8e1c428cb09022009fba54ab9722a6fd"
+  },
+  {
+   "path": "/anonymous",
+   "file": "public/anonymous.html",
+   "bytes": 16246,
+   "sha256": "54b703147441431a0a731571d2bfded0a5fb6f04b46c9b95af1e6db296547b52"
+  },
+  {
+   "path": "/code",
+   "file": "public/code.html",
+   "bytes": 3782,
+   "sha256": "77e9a0bbae60159bc4b4977735fa348e2116c5c0f59518672d4580cd375fa512"
+  },
+  {
+   "path": "/css/domi.css",
+   "file": "public/css/domi.css",
+   "bytes": 53246,
+   "sha256": "10c70a1956d6efa61ba4f95e0b86f26d9164ca10edd2b3a93f76f6f8f98863a7"
+  },
+  {
+   "path": "/css/search.css",
+   "file": "public/css/search.css",
+   "bytes": 7681,
+   "sha256": "7df2937dad733d777e6c532c1d17762200503d57111e2184256c3d67e1554640"
+  },
+  {
+   "path": "/css/study.css",
+   "file": "public/css/study.css",
+   "bytes": 9205,
+   "sha256": "760e17e57505fbdc8a22b24cb4cba4e9fd43f4c4527867ff731cfd8f0ed7e30e"
+  },
+  {
+   "path": "/favicon.ico",
+   "file": "public/favicon.ico",
+   "bytes": 2819,
+   "sha256": "3124193080bede1275bc03cd6530add0ea1d9fec8c030ccf8b3b6dd22cfb3610"
+  },
+  {
+   "path": "/favicon.svg",
+   "file": "public/favicon.svg",
+   "bytes": 337,
+   "sha256": "cc1417f6861e8b4876fc21a81acd43f19eae87ed557ce2bfa77fabfcbde77349"
+  },
+  {
+   "path": "/fonts/OFL-Inter.txt",
+   "file": "public/fonts/OFL-Inter.txt",
+   "bytes": 4377,
+   "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+  },
+  {
+   "path": "/fonts/OFL-InterTight.txt",
+   "file": "public/fonts/OFL-InterTight.txt",
+   "bytes": 4383,
+   "sha256": "50240ab035cf1b6b3307940235481d515c4b6de3ab1fa843dbe59e7892cb9d58"
+  },
+  {
+   "path": "/fonts/inter-latin.woff2",
+   "file": "public/fonts/inter-latin.woff2",
+   "bytes": 48432,
+   "sha256": "c940764593d0fe5d596be327ca7558855e018039fb78509aa21921fd3644c3e4"
+  },
+  {
+   "path": "/fonts/inter-tight-latin.woff2",
+   "file": "public/fonts/inter-tight-latin.woff2",
+   "bytes": 44916,
+   "sha256": "83d548cd73ef2e039167db3adb5ea9d7a7870466ffc8a162c9820bc348938aaf"
+  },
+  {
+   "path": "/icons/icon-180.png",
+   "file": "public/icons/icon-180.png",
+   "bytes": 21643,
+   "sha256": "cef56dad06f381c0c17c236059720a79d71d415416fefda01203c8758797cd5b"
+  },
+  {
+   "path": "/icons/icon-192.png",
+   "file": "public/icons/icon-192.png",
+   "bytes": 24396,
+   "sha256": "4008d2b0577a55ec2c0451b0fbb58e7d8c4284a8b0578b62804b8c04c40d98cd"
+  },
+  {
+   "path": "/icons/icon-512-maskable.png",
+   "file": "public/icons/icon-512-maskable.png",
+   "bytes": 134224,
+   "sha256": "054cf064f9614e142a60bc84c7c407ed7ded6bd17ea560707908936223fdc517"
+  },
+  {
+   "path": "/icons/icon-512.png",
+   "file": "public/icons/icon-512.png",
+   "bytes": 134307,
+   "sha256": "5145ee54b9511b67e4f21005b9fcd339c5d0d134599a0ee2d40b9efe61bcba65"
+  },
+  {
+   "path": "/",
+   "file": "public/index.html",
+   "bytes": 13940,
+   "sha256": "2673929628e64aa0db5978fab3ecfa5f941beddd781d8d0b7ba4d1229c746297"
+  },
+  {
+   "path": "/js/app.js",
+   "file": "public/js/app.js",
+   "bytes": 58984,
+   "sha256": "179ff349eb5d84934d41bd95a52835cb7b2cb97562382e6080c3ef277690080b"
+  },
+  {
+   "path": "/js/buildwords.js",
+   "file": "public/js/buildwords.js",
+   "bytes": 3204,
+   "sha256": "9d7a14b1277c6c1bc5916a4dda9609f9713b3279dbb8b6ecf8179220c463f10f"
+  },
+  {
+   "path": "/js/canvas.js",
+   "file": "public/js/canvas.js",
+   "bytes": 46478,
+   "sha256": "8a06d9beca05ab33522533510ffa0a07c1ace7c100db6cc4ebfdae53a0bb8dcd"
+  },
+  {
+   "path": "/js/chart.js",
+   "file": "public/js/chart.js",
+   "bytes": 10466,
+   "sha256": "a7ad8c6008c4387e13ba689827c1b81172dc951627a986db82cabf9da83c2b6d"
+  },
+  {
+   "path": "/js/cleanroom.js",
+   "file": "public/js/cleanroom.js",
+   "bytes": 14769,
+   "sha256": "88aab204a4f88c4864dc11e183ea63a169bcfe62c12ae16213d02b2923e3a86d"
+  },
+  {
+   "path": "/js/code.js",
+   "file": "public/js/code.js",
+   "bytes": 3381,
+   "sha256": "265130bf9057de0f1c4810d1c766c3093f7b357d33d611521849d819ff0499d0"
+  },
+  {
+   "path": "/js/csv.js",
+   "file": "public/js/csv.js",
+   "bytes": 534,
+   "sha256": "f4501b61ed6ef8f7b73e554b1fdcf6558cdc5b98829197632ed32c36f61453da"
+  },
+  {
+   "path": "/js/device.js",
+   "file": "public/js/device.js",
+   "bytes": 11823,
+   "sha256": "c06e949ee0a0e186aeb572ebb47e7f9e1ffd739edf1a3c3ec7ea4f9b85a2c865"
+  },
+  {
+   "path": "/js/inapp.js",
+   "file": "public/js/inapp.js",
+   "bytes": 645,
+   "sha256": "041d6c2e8fb226017b060387af2d4dcaad72644a58c2ed6dc756ff3d8a53d3c5"
+  },
+  {
+   "path": "/js/markdown.js",
+   "file": "public/js/markdown.js",
+   "bytes": 6612,
+   "sha256": "79c903a4c441e265a758beed4817c3da0f1f43443bf4b5cce3b7b92e5e9fff72"
+  },
+  {
+   "path": "/js/onion.js",
+   "file": "public/js/onion.js",
+   "bytes": 1355,
+   "sha256": "7a97bf1b935fceac96d5a29fb178e9bd204ed4164f4eda0f374f466de5aeb552"
+  },
+  {
+   "path": "/js/private.js",
+   "file": "public/js/private.js",
+   "bytes": 5535,
+   "sha256": "df06daa66a4c0211c2a4961495feba78664856486d7fe205eaafd5626253a343"
+  },
+  {
+   "path": "/js/search.js",
+   "file": "public/js/search.js",
+   "bytes": 19803,
+   "sha256": "3ea99c547a25c51c1f24557598c6516ea1bf6623901ad32b515117c00576202c"
+  },
+  {
+   "path": "/js/sendkey.js",
+   "file": "public/js/sendkey.js",
+   "bytes": 3301,
+   "sha256": "c6bc17df61e21cd7b671e6198b96f4d74f1ff6cf974a4ded988d0a095d141af7"
+  },
+  {
+   "path": "/js/sheet.js",
+   "file": "public/js/sheet.js",
+   "bytes": 9473,
+   "sha256": "30ba8af38608f0f857a0eaf6620c7220bb57c8ae1e88e3568ba738cfe2f513c9"
+  },
+  {
+   "path": "/js/study.js",
+   "file": "public/js/study.js",
+   "bytes": 25423,
+   "sha256": "8e4e12e6c3de9ef3be92f40e7fd995e58e423c1377d7c7d99b04d7d5cecd76f7"
+  },
+  {
+   "path": "/js/tame.js",
+   "file": "public/js/tame.js",
+   "bytes": 13482,
+   "sha256": "7c6ee889ede5b0e72a8b13a8de80ea87dd681d011948469effb2d742df58a563"
+  },
+  {
+   "path": "/js/ui.js",
+   "file": "public/js/ui.js",
+   "bytes": 36994,
+   "sha256": "962f00f8a9fb33c291a9258016aadb9916e38b370faff3e8c037d7cdf9f19236"
+  },
+  {
+   "path": "/manifest.webmanifest",
+   "file": "public/manifest.webmanifest",
+   "bytes": 1012,
+   "sha256": "55d7c373fb3321ea50e75ec8d7cad427a4966be27489748563b249dd5e0367b6"
+  },
+  {
+   "path": "/og.png",
+   "file": "public/og.png",
+   "bytes": 210440,
+   "sha256": "3d182c3703adbc32fe61ba90c2e67a53f91dae1fb55068108b70d5b964cb9217"
+  },
+  {
+   "path": "/privacy",
+   "file": "public/privacy.html",
+   "bytes": 25521,
+   "sha256": "75f7ab51bb1f83e7a518ac34f7206fba4e43739db2a2d36d362c2e6d853ed30f"
+  },
+  {
+   "path": "/private",
+   "file": "public/private.html",
+   "bytes": 9290,
+   "sha256": "8a96ff62c7e746ace5dd447d7cb64ac106afc52fcb1e615733398ec4f72b203a"
+  },
+  {
+   "path": "/robots.txt",
+   "file": "public/robots.txt",
+   "bytes": 88,
+   "sha256": "b1539d5ca5247d78e9c1a83737028ac2f210b551cf3d3477cbd799661acbabcc"
+  },
+  {
+   "path": "/sitemap.xml",
+   "file": "public/sitemap.xml",
+   "bytes": 511,
+   "sha256": "436eb9734b4ac125cc2315faae9885347493fa9db71932cf8fbd2d9c3a642ed9"
+  },
+  {
+   "path": "/study",
+   "file": "public/study.html",
+   "bytes": 11364,
+   "sha256": "e6d889ad0d8d4a62518f9dd7b229ba553c1a5d0ad30f351651d42cddffb4ce99"
+  },
+  {
+   "path": "/terms",
+   "file": "public/terms.html",
+   "bytes": 7647,
+   "sha256": "a878ff4beef91226eb98ceaa08bb6d0bb960269ebf6f72363c23ff6a2cb8af60"
+  },
+  {
+   "path": "/frame/canvas",
+   "file": "src/canvas.js (FRAME_HTML, served by the Worker)",
+   "bytes": 5485,
+   "sha256": "1d14a9b8207202e150b5f139d8043d2280daf2d1e95c1b3be653cb6e340ed8c9"
+  },
+  {
+   "path": "/.well-known/security.txt",
+   "file": "src/securitytxt.js (served by the Worker)",
+   "bytes": 292,
+   "sha256": "fe8d5da6cf9fc008698a4cbaff42f495ead36d9e05cce10d55aa7c51161698fe"
+  }
+ ]
+}

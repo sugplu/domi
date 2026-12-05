@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070a">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/css/domi.css?v=5" integrity="sha384-jBT3g04KTTRUy//ZIs/LnBsOT74/YeaxwXwGbKpvkqqokBBVmeA4LNeH394Dzo7K">
+<script type="module" src="/js/inapp.js?v=1" integrity="sha384-9HNbqAeqFZD0SeGTFbTJOkRg1frAgDX1OswWEXmSosHYXU8yHe0iGe8GDL2tLhOG"></script>
+<title>How Domi keeps you anonymous · Domi</title>
+<meta name="description" content="Where everything you send to Domi goes, who can see what, what we can prove and what we cannot promise. No account, no cookie, no tracker.">
+<link rel="canonical" href="https://domi.dominares.org/anonymous">
+<script type="module" src="/js/onion.js?v=1" integrity="sha384-utaxZyQXI71YiPDv3hLEgbPY65NG1e0u3TqzoSH7FGrWR7RXIe8j8OrLe12JOaMb"></script>
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="dmark" viewBox="0 0 113 100"><g transform="translate(24.93 0) skewX(-14)" fill="currentColor"><path d="M0 0H20V80H60V100H0Z"/><path d="M28 0H64L88 24V76L68 96V20H28Z"/><path d="M35 41H53V59H35Z"/></g></symbol>
+</svg>
+<div class="sky" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="stars"></div></div>
+<header class="top"><div class="wrap bar"><a class="brand" href="/" aria-label="Domi home"><svg viewBox="0 0 113 100" aria-hidden="true"><use href="#dmark"/></svg><span class="word">DOMI</span></a><a class="btn btn-ghost" href="/">Ask Domi</a></div></header>
+<main class="page"><div class="wrap doc">
+  <p class="kicker">Anonymous by design</p>
+  <h1>How Domi keeps you anonymous.</h1>
+  <p class="lead-in">No account, no cookie, no tracker: Domi has no way to know who you are. Here is everything that happens to what you send, who can see which part, what we can prove, and what we can't promise.</p>
+
+  <figure class="dg-wrap">
+<svg class="dg" viewBox="0 0 360 1000" role="img" aria-labelledby="dgTitle dgDesc">
+<title id="dgTitle">What goes where when you ask Domi something</title>
+<desc id="dgDesc">Five boxes from top to bottom: your device, the network, Domi's code on Cloudflare, the AI model, and public sources. The text below the picture says the same in words.</desc>
+<g class="dg-box dg-you"><rect x="8" y="8" width="344" height="176" rx="18"/><text class="dg-title" x="26" y="38">1  Your device</text><text class="dg-line" x="26" y="62">Your chat (this tab only, text only)</text><text class="dg-line" x="26" y="81">Memory notes, only if you turn it on</text><text class="dg-line" x="26" y="100">Files you open here: never uploaded</text><text class="dg-line" x="26" y="119">Mini apps run here, only on your tap</text><text class="dg-line" x="26" y="138">Photos are redrawn here before upload,</text><text class="dg-line" x="26" y="157">which drops their location data</text></g>
+<g class="dg-arrow"><line x1="180" y1="186" x2="180" y2="228"/><path d="M172 226 L180 236 L188 226"/></g><text class="dg-label" x="196" y="215.0">Encrypted (HTTPS)</text>
+<g class="dg-box dg-net"><rect x="8" y="238" width="344" height="118" rx="18"/><text class="dg-title" x="26" y="268">2  The network</text><text class="dg-line" x="26" y="292">Wi-Fi, your internet provider: see your</text><text class="dg-line" x="26" y="311">address and that you reached Cloudflare.</text><text class="dg-line" x="26" y="330">Not what you typed: it is encrypted.</text></g>
+<g class="dg-arrow"><line x1="180" y1="358" x2="180" y2="400"/><path d="M172 398 L180 408 L188 398"/></g><text class="dg-label" x="196" y="387.0">Your message</text>
+<g class="dg-box dg-code"><rect x="8" y="410" width="344" height="176" rx="18"/><text class="dg-title" x="26" y="440">3  Domi's code, on Cloudflare</text><text class="dg-line" x="26" y="464">Reads 4 things from a request</text><text class="dg-line" x="26" y="483">Turns your address into a scrambled id,</text><text class="dg-line" x="26" y="502">used for today's share, then forgotten</text><text class="dg-line" x="26" y="521">Keeps: answer fingerprints for 2 hours,</text><text class="dg-line" x="26" y="540">share counts for 30 hours</text><text class="dg-line" x="26" y="559">Never your words, never your address</text></g>
+<g class="dg-arrow"><line x1="180" y1="588" x2="180" y2="630"/><path d="M172 628 L180 638 L188 628"/></g><text class="dg-label" x="196" y="617.0">No address, no id</text>
+<g class="dg-box dg-ai"><rect x="8" y="640" width="344" height="118" rx="18"/><text class="dg-title" x="26" y="670">4  The AI model (Workers AI)</text><text class="dg-line" x="26" y="694">Open models write the answer.</text><text class="dg-line" x="26" y="713">Cloudflare states it keeps no inputs or</text><text class="dg-line" x="26" y="732">outputs and does not train on them.</text></g>
+<g class="dg-arrow"><line x1="180" y1="760" x2="180" y2="802"/><path d="M172 800 L180 810 L188 800"/></g><text class="dg-label" x="196" y="789.0">Search words only</text>
+<g class="dg-box dg-src"><rect x="8" y="812" width="344" height="138" rx="18"/><text class="dg-title" x="26" y="842">5  Public sources</text><text class="dg-line" x="26" y="866">Wikipedia, weather, Caltrans, CHP,</text><text class="dg-line" x="26" y="885">newsrooms. Asked by Domi's server, with</text><text class="dg-line" x="26" y="904">Domi's name: they get a search word or</text><text class="dg-line" x="26" y="923">a place, nothing about you.</text></g>
+</svg>
+  </figure>
+
+  <h2>In words</h2>
+  <ol class="dg-words">
+    <li><strong>Your device.</strong> Your chat lives in this browser tab, text only. Memory notes exist only if you turn Memory on, and only in this browser. A CSV, JSON or text file you open with "Open a file on this device" is read by your browser and never uploaded. Mini apps, diagrams and code Domi builds run on your device as web code, only when you tap Open or Run ("Runs code Domi wrote on your device. Like any web page, it could reach the internet."), and whatever a running one contacts sees your network address. Domi writes them from your question alone (a clean room: your notes and the rest of the chat are never in front of the model that writes them), so they never hold your notes or your chat; any other code is shown as text. Photos are redrawn by your browser before they are sent, which leaves their location data behind.</li>
+    <li><strong>The network.</strong> Your Wi-Fi and internet provider see the address you connect from and that you reached Cloudflare (often also the name domi.dominares.org). What you type travels encrypted, inside the request, never in the web address.</li>
+    <li><strong>Domi's code on Cloudflare.</strong> It reads four things from a request (listed live on <a href="/private">What Domi sees</a>). Your address is turned into a scrambled id for today's free share, made with a salt that is deleted after 30 hours. It keeps fingerprints of its own answers for 2 hours, never their text. It keeps nothing you type, unless you send a report.</li>
+    <li><strong>The AI model.</strong> Open models on Cloudflare Workers AI write the answers; spoken answers use a voice model Cloudflare hosts for a partner (Deepgram Aura-2). They get your message, not your address or an id. Cloudflare's <a href="https://developers.cloudflare.com/workers-ai/platform/data-usage/" rel="noopener noreferrer">Workers AI data usage page</a> (read December 4, 2026) says it does not keep inputs or outputs once the answer is delivered and does not use them to train AI models, except where it must to meet legal obligations.</li>
+    <li><strong>Public sources.</strong> When Domi checks the news, weather, roads or Wikipedia, its own server asks for the search words or the place. Nothing about you goes with them.</li>
+  </ol>
+
+  <h2 id="search">Web search</h2>
+  <p>When you search the web in Domi, search words go to our own search server (search.dominares.org), which asks Brave Search for the results: the words you typed on the Search page, or in the chat the search words Domi writes from your question and the chat so far (with Memory on, they may use your notes). Never who you are: Brave sees our server, not you, and gets the words, never your address or any id. Our search server keeps only a count of how many searches Domi made that day, and the pictures in the results come to you through Domi itself, so your browser asks no other site for them.</p>
+
+  <h2 id="tor">Use Domi over Tor</h2>
+  <p>Domi's onion address, for Tor Browser: <strong class="onion-addr" data-onion>coming soon</strong>. Trust only the address shown here, on https://domi.dominares.org: onion addresses are long, and a fake one is easy to make.</p>
+  <ul>
+    <li><strong>What Tor hides.</strong> Your address stays inside the Tor network. The onion address leads to a small mirror that Dominares runs on its own computer, which passes your request on to Domi over HTTPS. The mirror gets your request from Tor, and Cloudflare and Domi's server get it from the mirror: none of them gets your address. For those requests Domi's code doesn't read or keep even the mirror's address.</li>
+    <li><strong>What it doesn't hide.</strong> What you type still goes to the AI model, as it must for an answer, and it can say who you are. Tor's encryption ends at the mirror, so the mirror's computer has your request in plain form while it passes it on (its code writes none of it down, but like Domi's server code, that can't be proven from outside), and Cloudflare opens it like any request.</li>
+    <li><strong>How you are counted there.</strong> Everyone who comes through the onion address shares one daily pool ($0.50 a day, with its own few web searches and reports) instead of a share for each address, and <a href="/private">What Domi sees</a> shows the pool. "Use my rough area" does nothing there: the only place the network could guess is the mirror's.</li>
+    <li><strong>Its limits.</strong> It works while the mirror's computer is on and online. Someone who can watch both your connection and the mirror's can sometimes match them by timing, as with any use of Tor. Tor Browser's "Safest" setting turns JavaScript off, and Domi's chat needs it.</li>
+  </ul>
+  <noscript><p>With JavaScript off this page can't fill in the address. Once there is one, Tor Browser offers it as ".onion available" in its address bar on https://domi.dominares.org.</p></noscript>
+
+  <h2>What we can prove</h2>
+  <ul>
+    <li><strong>What the server sees of you, right now:</strong> <a href="/private">What Domi sees</a> asks the server and shows its answer, worked out by the same code that runs the chat, with every lifetime taken from the code's own numbers.</li>
+    <li><strong>The code your browser runs:</strong> <a href="/code">Check the code</a> lists every file this site serves with its SHA-256, and your browser can re-check each one. Every script and stylesheet carries an integrity hash, so a file changed on the way is refused instead of run.</li>
+    <li><strong>What stays on your device:</strong> Privacy and memory (the + menu) and <a href="/private">What Domi sees</a> list everything Domi's pages keep in this browser, with one button to erase it.</li>
+    <li><strong>Private session:</strong> open <a href="/#private">/#private</a>. Nothing is written to this browser, your time zone and rough area are not sent, and each request is padded to a whole kilobyte.</li>
+  </ul>
+
+  <h2>What we can't promise</h2>
+  <ul>
+    <li><strong>The server's code can't be proven from outside.</strong> /code proves the front end only. The code that runs on Cloudflare could be changed by whoever runs Domi, and you can't check it from your browser.</li>
+    <li><strong>The network sees your address.</strong> Cloudflare carries every request, so Cloudflare sees the address you connect from, and the Cloudflare account that runs Domi can see which addresses visited and which pages they opened. It does not show what you typed, which travels inside the request rather than in the address (except the two older doors named on <a href="/privacy">Privacy</a>). We can't tell you how long Cloudflare keeps its own network records. A VPN or Tor hides your address (see <a href="#tor">Use Domi over Tor</a>).</li>
+    <li><strong>The model reads your message.</strong> That is how it answers. Nothing here is encrypted so that only you can read it, and we never say it is.</li>
+    <li><strong>During the day, the salt sits next to the counts.</strong> Someone who could read Domi's ledger that same day could work a scrambled id back to an address. The ledger holds only "this id used this much of today's share" (dollars, voice, web searches, reports), never what was asked.</li>
+    <li><strong>A closed tab can come back.</strong> Some browsers bring back a tab's storage with "Reopen closed tab" or after a crash. A Private session writes nothing there at all.</li>
+    <li><strong>Your words do reach public sources.</strong> Search words go to Wikipedia, web search words (yours, or the ones Domi writes from your question and the chat so far) go to Brave through our own search server, and a link you paste is opened by Domi's server, so that site sees a visit from Domi. What Brave does with the words it is sent is up to Brave.</li>
+    <li id="mini-apps"><strong>A running mini app is web code.</strong> Like any web page, it could reach the internet from your device, and whatever it contacts sees your network address. The sealed box it runs in takes away what it can (it can't read your chat or open other pages, and its rules stop it loading things), but browsers leave a script ways out that no rule shuts: WebRTC in any browser and, in Safari and the iPhone app, a "preconnect" link it makes. So the promise is not the box. It is two rules:
+      <ol>
+        <li><strong>Nothing runs or opens as a page without your tap, ever.</strong> No mini app, chart page, diagram or run block opens or runs by itself, wherever your question came from. What Domi builds comes as a card with a big Open (or Run), and only your own tap or click on it runs it, so code Domi wrote never runs without your tap.</li>
+        <li><strong>Run exists only on clean-room answers, and Domi's server decides.</strong> An Open or a Run appears only on an answer the server marked as written from your question alone, the words of your current message, with no notes, earlier messages, documents, photos, files, links, look-ups or results from your device in front of the model, so it never holds your notes or your chat, whatever it is told. A message that carries a document, a photo, a shared file or a result from your device is never built, and every other answer's code is shown as text, with Build it, which puts your words back in the box and sends nothing.</li>
+      </ol>
+      Domi can also rest the canvas with one setting on its server (CANVAS_RUN; the page then says "Canvas is resting"): no answer has an Open or a Run, and nothing it writes runs at all. A question you didn't type is shown to you in full before you send it, with any invisible characters taken out.</li>
+    <li><strong>The iPhone app</strong> comes from the App Store, so Apple knows who downloaded it.</li>
+  </ul>
+
+  <div class="card">
+    <p>The full list of what is sent and kept is on the <a href="/privacy">Privacy</a> page. Found a hole? <a href="mailto:support@dominares.org">support@dominares.org</a> (also in <a href="/.well-known/security.txt">security.txt</a>).</p>
+    <a class="btn btn-light" href="/">Back to Domi</a>
+  </div>
+</div></main>
+<footer class="foot"><div class="wrap fbar"><a class="made" href="https://dominares.org/" rel="noopener noreferrer"><svg viewBox="0 0 113 100" aria-hidden="true"><use href="#dmark"/></svg><span>Made by Dominares</span></a><nav class="flinks" aria-label="Footer"><a href="/private">What Domi sees</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:support@dominares.org">support@dominares.org</a></nav></div></footer>
+</body>
+</html>

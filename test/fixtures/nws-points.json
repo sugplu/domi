@@ -1,0 +1,112 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "s": "https://schema.org/",
+            "geo": "http://www.opengis.net/ont/geosparql#",
+            "unit": "http://codes.wmo.int/common/unit/",
+            "@vocab": "https://api.weather.gov/ontology#",
+            "geometry": {
+                "@id": "s:GeoCoordinates",
+                "@type": "geo:wktLiteral"
+            },
+            "city": "s:addressLocality",
+            "state": "s:addressRegion",
+            "distance": {
+                "@id": "s:Distance",
+                "@type": "s:QuantitativeValue"
+            },
+            "bearing": {
+                "@type": "s:QuantitativeValue"
+            },
+            "value": {
+                "@id": "s:value"
+            },
+            "unitCode": {
+                "@id": "s:unitCode",
+                "@type": "@id"
+            },
+            "forecastOffice": {
+                "@type": "@id"
+            },
+            "forecastGridData": {
+                "@type": "@id"
+            },
+            "publicZone": {
+                "@type": "@id"
+            },
+            "county": {
+                "@type": "@id"
+            }
+        }
+    ],
+    "id": "https://api.weather.gov/points/32.7157,-117.1611",
+    "type": "Feature",
+    "geometry": {
+        "type": "Point",
+        "coordinates": [
+            -117.1611,
+            32.7157
+        ]
+    },
+    "properties": {
+        "@id": "https://api.weather.gov/points/32.7157,-117.1611",
+        "@type": "wx:Point",
+        "cwa": "SGX",
+        "type": "land",
+        "forecastOffice": "https://api.weather.gov/offices/SGX",
+        "gridId": "SGX",
+        "gridX": 57,
+        "gridY": 14,
+        "forecast": "https://api.weather.gov/gridpoints/SGX/57,14/forecast",
+        "forecastHourly": "https://api.weather.gov/gridpoints/SGX/57,14/forecast/hourly",
+        "forecastGridData": "https://api.weather.gov/gridpoints/SGX/57,14",
+        "observationStations": "https://api.weather.gov/gridpoints/SGX/57,14/stations",
+        "relativeLocation": {
+            "type": "Feature",
+            "geometry": {
+                "type": "Point",
+                "coordinates": [
+                    -117.120923,
+                    32.830391
+                ]
+            },
+            "properties": {
+                "city": "San Diego",
+                "state": "CA",
+                "distance": {
+                    "unitCode": "wmoUnit:m",
+                    "value": 0
+                },
+                "bearing": {
+                    "unitCode": "wmoUnit:degree_(angle)",
+                    "value": 0
+                }
+            }
+        },
+        "forecastZone": "https://api.weather.gov/zones/forecast/CAZ043",
+        "county": "https://api.weather.gov/zones/county/CAC073",
+        "fireWeatherZone": "https://api.weather.gov/zones/fire/CAZ243",
+        "timeZone": "America/Los_Angeles",
+        "radarStation": "KNKX",
+        "astronomicalData": {
+            "sunrise": "2026-12-02T06:33:56-08:00",
+            "sunset": "2026-12-02T16:42:23-08:00",
+            "transit": "2026-12-02T11:38:10-08:00",
+            "civilTwilightBegin": "2026-12-02T06:07:07-08:00",
+            "civilTwilightEnd": "2026-12-02T17:09:12-08:00",
+            "nauticalTwilightBegin": "2026-12-02T05:36:40-08:00",
+            "nauticalTwilightEnd": "2026-12-02T17:39:40-08:00",
+            "astronomicalTwilightBegin": "2026-12-02T05:06:51-08:00",
+            "astronomicalTwilightEnd": "2026-12-02T18:09:28-08:00"
+        },
+        "nwr": {
+            "transmitter": "WNG637",
+            "sameCode": "006073",
+            "areaBroadcast": "https://api.weather.gov/radio/WNG637/broadcast",
+            "pointBroadcast": "https://api.weather.gov/points/32.7157,-117.1611/radio"
+        }
+    }
+}

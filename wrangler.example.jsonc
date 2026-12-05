@@ -1,0 +1,166 @@
+// wrangler.example.jsonc: the starting point for running YOUR OWN Domi on YOUR OWN Cloudflare account.
+// cp wrangler.example.jsonc wrangler.jsonc, then change the lines marked CHANGE (SELF-HOSTING.md walks through it).
+//
+// It holds no account id, no namespace id and no secret: wrangler deploys to the account you signed in to with
+// `npx wrangler login`, and it creates the KV namespace for reports on the first deploy.
+// The tests read wrangler.jsonc: keep the three environments, the twelve "period" lines, and the numbers in
+// "vars" in step with the defaults in src/budget.js (README, "Costs and caps", says what each one means).
+// Only // comments in this file: the tests' own reader of it does not know the other kind.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // CHANGE if you like: the Worker's name in your account.
+  "name": "domi",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-30",
+  // Outbound fetch() only ever goes to the public internet.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+
+  // CHANGE: your own domain, on a zone in this same Cloudflare account. No domain yet? Set "workers_dev": true and
+  // "routes": [] and your copy answers at https://domi.<your-subdomain>.workers.dev instead.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "domi.example.org", "custom_domain": true }],
+
+  // The Worker runs first for every request so it can add the CSP and the other security headers.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+
+  // Keep this off. With it on, Cloudflare would keep request logs, and the /privacy page says there are none.
+  "observability": { "enabled": false },
+
+  // CPU per request. Workers Paid only (the Standard usage model): on the Free plan delete this line.
+  "limits": { "cpu_ms": 2000 },
+
+  "ai": { "binding": "AI" },
+
+  // The daily spending ledger: one SQLite-backed Durable Object per Pacific-time date.
+  "durable_objects": { "bindings": [{ "name": "BUDGET", "class_name": "Budget" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Budget"] }],
+
+  // Reports ("Report this answer"): one KV entry each, deleted by KV 30 days after it was written.
+  // No id here: wrangler creates the namespace on the first deploy (it may ask first, and may write the new id
+  // into this file; that id is yours, and it is not a secret).
+  "kv_namespaces": [{ "binding": "REPORTS" }],
+
+  // Per-IP limits (the period must be 10 or 60 seconds). Namespace ids only need to be unique inside your account.
+  "ratelimits": [
+    { "name": "RL_CHAT", "namespace_id": "730101", "simple": { "limit": 10, "period": 60 } },
+    { "name": "RL_IMAGE", "namespace_id": "730102", "simple": { "limit": 3, "period": 60 } },
+    { "name": "RL_VOICE", "namespace_id": "730103", "simple": { "limit": 6, "period": 60 } },
+    { "name": "RL_WIDE", "namespace_id": "730104", "simple": { "limit": 60, "period": 60 } }
+  ],
+
+  // There is no "services" block: the original Domi reaches the I-5 Buddy and Vegas Buddy road apps through
+  // service bindings in its own account. Without them the road tool asks their public APIs
+  // (https://i5.dominares.org and https://vegas.dominares.org) over the internet. SELF-HOSTING.md says how to
+  // turn that off.
+
+  "vars": {
+    // The day's spending cap for everybody together, in US dollars, and the parts of it below.
+    // On the Free plan, Workers AI stops at 10,000 neurons a day (about $0.11): see SELF-HOSTING.md.
+    "DAILY_USD_CAP": "3.00",
+    "IMAGE_DAILY_USD_CAP": "1.00",
+    "VOICE_DAILY_CHARS": "30000",
+    // Each person's daily share (one IPv4 address, or one IPv6 /64): dollars, and voice characters.
+    "IP_DAILY_USD_CAP": "0.05",
+    "IP_VOICE_DAILY_CHARS": "1500",
+    // An IPv6 network's daily share over all its /64s: a /56 (about one home) and a /48 (one site).
+    "NET56_DAILY_USD_CAP": "0.15",
+    "NET48_DAILY_USD_CAP": "0.45",
+    "NET56_VOICE_DAILY_CHARS": "3000",
+    "NET48_VOICE_DAILY_CHARS": "6000",
+    // The last quarter of the day is kept for people who have spent under a cent today.
+    "NEWCOMER_SHARE": "0.25",
+    // Aura-2 voices for speech (English and Spanish).
+    "VOICE_EN": "asteria",
+    "VOICE_ES": "celeste",
+    // CHANGE: the address your copy answers at.
+    "SITE_ORIGIN": "https://domi.example.org",
+    // Optional: an onion address in front of your copy (SELF-HOSTING.md, section 9). Requests that carry your
+    // mirror's key (the Worker SECRET ONION_KEY, never a var) share one daily pool of ONION_DAILY_USD; without the
+    // secret no request is one. ONION_ADDRESS: your onion address once it works ("" until then).
+    "ONION_DAILY_USD": "0.50",
+    "ONION_ADDRESS": ""
+  },
+
+  "env": {
+    // A first look before production: https://domi-preview.<your-subdomain>.workers.dev, with its own small day.
+    // npx wrangler deploy --env preview
+    "preview": {
+      "name": "domi-preview",
+      "workers_dev": true,
+      "preview_urls": false,
+      "routes": [],
+      "observability": { "enabled": false },
+      "ai": { "binding": "AI" },
+      "durable_objects": { "bindings": [{ "name": "BUDGET", "class_name": "Budget" }] },
+      "kv_namespaces": [{ "binding": "REPORTS" }],
+      "limits": { "cpu_ms": 2000 },
+      "ratelimits": [
+        { "name": "RL_CHAT", "namespace_id": "730111", "simple": { "limit": 10, "period": 60 } },
+        { "name": "RL_IMAGE", "namespace_id": "730112", "simple": { "limit": 3, "period": 60 } },
+        { "name": "RL_VOICE", "namespace_id": "730113", "simple": { "limit": 6, "period": 60 } },
+        { "name": "RL_WIDE", "namespace_id": "730114", "simple": { "limit": 60, "period": 60 } }
+      ],
+      "vars": {
+        "DAILY_USD_CAP": "0.25",
+        "IMAGE_DAILY_USD_CAP": "0.10",
+        "VOICE_DAILY_CHARS": "5000",
+        "IP_DAILY_USD_CAP": "0.05",
+        "IP_VOICE_DAILY_CHARS": "1500",
+        "NET56_DAILY_USD_CAP": "0.10",
+        "NET48_DAILY_USD_CAP": "0.20",
+        "NET56_VOICE_DAILY_CHARS": "3000",
+        "NET48_VOICE_DAILY_CHARS": "6000",
+        "NEWCOMER_SHARE": "0.25",
+        "VOICE_EN": "asteria",
+        "VOICE_ES": "celeste",
+        "SITE_ORIGIN": "https://domi.example.org",
+        "ONION_DAILY_USD": "0.10",
+        "ONION_ADDRESS": ""
+      }
+    },
+
+    // Local only (npm run dev:mock): a fake AI, no AI binding, no spend. Never deploy this environment.
+    "mock": {
+      "name": "domi-mock",
+      "workers_dev": true,
+      "preview_urls": false,
+      "routes": [],
+      "observability": { "enabled": false },
+      "durable_objects": { "bindings": [{ "name": "BUDGET", "class_name": "Budget" }] },
+      "kv_namespaces": [{ "binding": "REPORTS" }],
+      "ratelimits": [
+        { "name": "RL_CHAT", "namespace_id": "730121", "simple": { "limit": 120, "period": 60 } },
+        { "name": "RL_IMAGE", "namespace_id": "730122", "simple": { "limit": 10, "period": 60 } },
+        { "name": "RL_VOICE", "namespace_id": "730123", "simple": { "limit": 10, "period": 60 } },
+        { "name": "RL_WIDE", "namespace_id": "730124", "simple": { "limit": 600, "period": 60 } }
+      ],
+      "vars": {
+        "MOCK_AI": "1",
+        "DAILY_USD_CAP": "3.00",
+        "IMAGE_DAILY_USD_CAP": "1.00",
+        "VOICE_DAILY_CHARS": "30000",
+        // The UI test runs everything from one address: give it the whole day.
+        "IP_DAILY_USD_CAP": "3.00",
+        "IP_VOICE_DAILY_CHARS": "30000",
+        "NET56_DAILY_USD_CAP": "3.00",
+        "NET48_DAILY_USD_CAP": "3.00",
+        "NET56_VOICE_DAILY_CHARS": "30000",
+        "NET48_VOICE_DAILY_CHARS": "30000",
+        // Reports: production keeps the defaults in src/report.js (10 a person, 200 a day).
+        "REPORTS_PER_PERSON": "500",
+        "REPORTS_PER_DAY": "2000",
+        "NEWCOMER_SHARE": "0.25",
+        "SITE_ORIGIN": "https://domi.example.org",
+        "ONION_DAILY_USD": "3.00",
+        "ONION_ADDRESS": ""
+      }
+    }
+  }
+}

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Domi Study · a patient AI tutor for students</title>
+<meta name="description" content="Domi Study is a free, friendly AI tutor for students 13 and up: hints before answers, explanations at your grade level, quizzes, flashcards, essay coaching, math steps, citations and a focus timer. Nothing saved unless you report an answer.">
+<link rel="canonical" href="https://domi.dominares.org/study">
+<meta name="theme-color" content="#05070a">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dominares">
+<meta property="og:title" content="Domi Study · a patient AI tutor">
+<meta property="og:description" content="Hints first, answers when you're ready. Quizzes, flashcards, essay coach, math steps, citations. Free, no account.">
+<meta property="og:url" content="https://domi.dominares.org/study">
+<meta property="og:image" content="https://domi.dominares.org/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-title" content="Domi Study">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/domi.css?v=5" integrity="sha384-jBT3g04KTTRUy//ZIs/LnBsOT74/YeaxwXwGbKpvkqqokBBVmeA4LNeH394Dzo7K">
+<link rel="stylesheet" href="/css/study.css?v=2" integrity="sha384-gVe+P9nLIOR/aTjiXk/SOTrOKAayVBh5TA+Ss96keRvzxxoYcMYKNLexcAlTQYQm">
+<script type="module" src="/js/study.js?v=4" integrity="sha384-M98bwtfZVuscl7Jf153ecX8tHkQZwS4YHru+cRv5y+A8vQXd85vOLfaQnfYRvoDu"></script>
+<script type="module" src="/js/inapp.js?v=1" integrity="sha384-9HNbqAeqFZD0SeGTFbTJOkRg1frAgDX1OswWEXmSosHYXU8yHe0iGe8GDL2tLhOG"></script>
+<!-- integrity: written by scripts/integrity.mjs -->
+<link rel="modulepreload" href="/js/markdown.js" integrity="sha384-lnoloZ1UPcKqyIzGvl2s0mkD+CVFg+eXBSZLwxx9IddFo4RWgUNLuBltPtgcMHVb">
+<link rel="modulepreload" href="/js/ui.js" integrity="sha384-wYInZZHNrqA9foYIzYY8/p6oTbzIyF+qmtehrGKIHsmi5TYavNACN8W8x9zTU0yT">
+<link rel="modulepreload" href="/js/csv.js" integrity="sha384-I31Eb4dTkyk+JWNyVj4j9VrbDbO+rMasJ3w2UDyePNZCoxXtGe6seVGE/+ioSwso">
+<link rel="modulepreload" href="/js/sendkey.js" integrity="sha384-NMfSXPd4M4Xo3mr2vEUDMDOli6l4kQ0xbdyC5iJ2k1vKtFSG0FnJpOcb9hJf1XBI">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Domi Study","url":"https://domi.dominares.org/study","applicationCategory":"EducationalApplication","operatingSystem":"Any","audience":{"@type":"EducationalAudience","educationalRole":"student"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Dominares","url":"https://dominares.org/"}}</script>
+</head>
+<body class="study">
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="dmark" viewBox="0 0 113 100"><g transform="translate(24.93 0) skewX(-14)" fill="currentColor"><path d="M0 0H20V80H60V100H0Z"/><path d="M28 0H64L88 24V76L68 96V20H28Z"/><path d="M35 41H53V59H35Z"/></g></symbol>
+</svg>
+<div class="sky" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="stars"></div></div>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/study" aria-label="Domi Study home">
+      <svg viewBox="0 0 113 100" aria-hidden="true"><use href="#dmark"/></svg>
+      <span class="word">DOMI <em>STUDY</em></span>
+    </a>
+    <div class="actions">
+      <a class="btn btn-ghost" href="/">Domi</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap s-main" id="main">
+  <section class="s-hero">
+    <p class="eyebrow"><b>13+</b> Free · no account · hints before answers</p>
+    <h1>Study smarter,<br><span class="glow">not later.</span></h1>
+    <p class="lede">A patient tutor that helps you actually get it. Pick a tool and let's go.</p>
+  </section>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Study tools">
+    <button role="tab" type="button" data-tab="tutor" aria-selected="true"><i>?</i>Tutor</button>
+    <button role="tab" type="button" data-tab="explain"><i>✦</i>Explain it</button>
+    <button role="tab" type="button" data-tab="quiz"><i>✓</i>Quiz me</button>
+    <button role="tab" type="button" data-tab="cards"><i>▭</i>Flashcards</button>
+    <button role="tab" type="button" data-tab="essay"><i>✎</i>Essay coach</button>
+    <button role="tab" type="button" data-tab="math"><i>∑</i>Math steps</button>
+    <button role="tab" type="button" data-tab="cite"><i>❝</i>Cite it</button>
+    <button role="tab" type="button" data-tab="timer"><i>◷</i>Study timer</button>
+  </nav>
+
+  <!-- chat tools: tutor, explain, essay, math -->
+  <section class="panel" id="p-chat" role="tabpanel">
+    <div class="p-head">
+      <div>
+        <h2 id="chatTitle">Tutor</h2>
+        <p id="chatIntro" class="p-intro"></p>
+      </div>
+      <label class="grade" id="gradeBox">
+        <span>Level: <b id="gradeOut">8th grade</b></span>
+        <input type="range" id="grade" min="0" max="7" step="1" value="2" aria-label="Reading level">
+      </label>
+    </div>
+    <div class="s-thread" id="sThread" aria-live="polite"></div>
+    <div class="s-starters" id="starters"></div>
+    <div class="attach" id="sAttach" hidden></div>
+    <form class="ask s-ask" id="sAsk">
+      <div class="askbox">
+        <button class="tool-btn" id="sPhoto" type="button" aria-label="Add a photo (of a problem or your notes)" title="Add a photo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><path d="m5 17 4.5-4.5 3 3 2.5-2.5L19.5 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </button>
+        <label for="sq" class="sr">Your question</label>
+        <textarea id="sq" rows="1" maxlength="6000" placeholder="Ask away" autocomplete="off" enterkeyhint="send"></textarea>
+        <button class="tool-btn" id="sMic" type="button" aria-label="Talk instead of typing" title="Talk instead of typing">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+        <button class="send" id="sSend" type="submit" aria-label="Send">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <input type="file" id="sPhotoIn" accept="image/*" class="sr" tabindex="-1" aria-hidden="true">
+    </form>
+    <div class="s-row">
+      <button class="btn btn-ghost" id="showMe" type="button" hidden>Just show me</button>
+      <button class="btn btn-ghost" id="sNew" type="button">Start over</button>
+    </div>
+  </section>
+
+  <!-- quiz + flashcards share the "what to study" form -->
+  <section class="panel" id="p-make" role="tabpanel" hidden>
+    <div class="p-head">
+      <div>
+        <h2 id="makeTitle">Quiz me</h2>
+        <p class="p-intro" id="makeIntro">Give me a topic, paste your notes, or add a photo or document. I'll make the questions.</p>
+      </div>
+      <label class="grade">
+        <span>Level: <b class="gradeOut2">8th grade</b></span>
+        <input type="range" class="grade2" min="0" max="7" step="1" value="2" aria-label="Reading level">
+      </label>
+    </div>
+    <form class="make" id="makeForm">
+      <label class="fld"><span>Topic</span><input id="mTopic" type="text" maxlength="300" placeholder="e.g. photosynthesis"></label>
+      <label class="fld"><span>Or paste your notes</span><textarea id="mNotes" rows="4" maxlength="12000" placeholder="Paste class notes or a study guide here"></textarea></label>
+      <div class="m-row">
+        <button class="btn btn-ghost" id="mPhotoBtn" type="button">Add photo of notes</button>
+        <button class="btn btn-ghost" id="mDocBtn" type="button">Add document</button>
+        <label class="fld inline"><span>How many</span><select id="mCount"><option>5</option><option selected>8</option><option>10</option></select></label>
+        <button class="btn btn-light" id="mGo" type="submit">Make my quiz</button>
+      </div>
+      <div class="attach" id="mAttach" hidden></div>
+      <input type="file" id="mPhotoIn" accept="image/*" class="sr" tabindex="-1" aria-hidden="true">
+      <input type="file" id="mDocIn" class="sr" tabindex="-1" aria-hidden="true">
+    </form>
+    <div class="m-out" id="mOut"></div>
+  </section>
+
+  <section class="panel" id="p-cite" role="tabpanel" hidden>
+    <div class="p-head"><div><h2>Cite it</h2><p class="p-intro">Paste a link, or type a topic to cite its Wikipedia article. I read the page's own details (title, author, date) and format MLA, APA and Chicago.</p></div></div>
+    <form class="make" id="citeForm">
+      <label class="fld"><span>Link or Wikipedia topic</span><input id="cIn" type="text" maxlength="2000" placeholder="https://… or a topic"></label>
+      <div class="m-row"><button class="btn btn-light" type="submit">Cite it</button></div>
+    </form>
+    <div class="m-out" id="cOut"></div>
+  </section>
+
+  <section class="panel" id="p-timer" role="tabpanel" hidden>
+    <div class="p-head"><div><h2>Study timer</h2><p class="p-intro">25 minutes of focus, 5 minutes of break. Runs right here in your browser.</p></div></div>
+    <div class="timer" id="timer">
+      <div class="ring" id="ring"><div class="ring-in"><p class="t-mode" id="tMode">Focus</p><p class="t-time" id="tTime">25:00</p><p class="t-round" id="tRound">Round 1</p></div></div>
+      <div class="m-row center">
+        <button class="btn btn-light" id="tStart" type="button">Start</button>
+        <button class="btn btn-ghost" id="tSkip" type="button">Skip</button>
+        <button class="btn btn-ghost" id="tReset" type="button">Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="note s-note">Domi Study can be wrong, so double-check important facts. Feeling overwhelmed? Call or text <b>988</b> any time, and talk to a trusted adult. <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+</main>
+
+<footer class="foot">
+  <div class="wrap fbar">
+    <a class="made" href="https://dominares.org/" rel="noopener noreferrer">
+      <svg viewBox="0 0 113 100" aria-hidden="true"><use href="#dmark"/></svg>
+      <span>Made by Dominares</span>
+    </a>
+    <nav class="flinks" aria-label="Footer">
+      <a href="/">Domi</a>
+      <a href="/private">What Domi sees</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="mailto:support@dominares.org">support@dominares.org</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

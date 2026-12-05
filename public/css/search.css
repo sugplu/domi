@@ -1,0 +1,109 @@
+/* Domi's Search page (public/js/search.js): the chat page turned into a search page, in the Aurora look.
+   Its own file so the chat's stylesheet is untouched. No inline styles anywhere (CSP style-src 'self'). */
+
+/* While searching, the chat steps aside: its hero, its conversation, its ask box and the planet's footer. */
+body.searching .hero,
+body.searching #thread,
+body.searching #dock,
+body.searching .foot{display:none}
+body.searching .stage,
+body.searching.empty .stage{justify-content:flex-start;padding:6px 0 0}
+body.searching .sky .blob{opacity:.3}
+/* Think and Straight change the chat's answers, not the Search page's: they step aside too. */
+body.searching .top .switch{display:none}
+
+.search{position:relative;z-index:3;width:min(780px,100%);margin:0 auto;padding:8px 0 calc(48px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.search[hidden],body:not(.searching) .search{display:none}
+
+/* top: back to the chat, the name, "Private" */
+.s-head{display:flex;align-items:center;gap:12px}
+.s-back{padding:7px 14px 7px 10px}
+.s-back svg{width:16px;height:16px}
+.s-title{font-family:var(--display);font-weight:600;font-size:24px;letter-spacing:-.025em;line-height:1.2}
+.s-pill{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#04140d;background:var(--mint);padding:3px 9px;border-radius:999px}
+
+/* the box: the ask box's glass and its aurora edge */
+.s-form{position:relative}
+.s-form::before{content:"";position:absolute;inset:-1px;border-radius:28px;padding:1px;background:linear-gradient(120deg,rgba(47,211,148,.8),rgba(255,255,255,.12) 35%,rgba(255,255,255,.08) 65%,rgba(25,198,192,.7));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.s-box{display:flex;align-items:center;gap:10px;min-height:60px;padding:6px 6px 6px 18px;border-radius:28px;background:rgba(10,14,18,.8);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 30px 80px -20px rgba(0,0,0,.8),0 0 60px -10px rgba(0,176,112,.35)}
+.s-glass{flex:none;display:grid;place-items:center;color:var(--mint)}
+.s-glass svg{width:20px;height:20px}
+.s-box input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:500 17px/1.4 var(--body);padding:10px 0;-webkit-appearance:none;appearance:none}
+.s-box input::placeholder{color:#97a3af;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-box input::-webkit-search-decoration{-webkit-appearance:none}
+.s-form:focus-within::before{background:linear-gradient(120deg,rgba(47,211,148,1),rgba(47,211,148,.35) 40%,rgba(25,198,192,.9))}
+.s-go svg{width:20px;height:20px}
+
+/* Web / News / Images / Videos */
+.s-kinds{display:flex;gap:8px;flex-wrap:wrap}
+.s-kinds button{font:500 14px var(--body);color:var(--ink-2);padding:8px 16px;border-radius:999px;border:1px solid var(--line-2);background:rgba(255,255,255,.035);backdrop-filter:blur(10px);cursor:pointer;transition:.2s}
+.s-kinds button:hover{color:var(--ink);border-color:rgba(47,211,148,.55)}
+.s-kinds button[aria-pressed="true"]{color:#04140d;background:var(--mint);border-color:var(--mint);font-weight:600}
+.s-how{font-size:13px;line-height:1.5;color:var(--ink-3)}
+.s-how a{color:var(--ink-2)}
+.s-status{font-size:14px;color:var(--ink-2);min-height:1em;overflow-wrap:anywhere}
+.s-status:empty{display:none}
+
+/* Domi's short answer, above the results */
+.s-answer{padding:16px 20px 14px;border-radius:20px;border:1px solid rgba(47,211,148,.3);background:linear-gradient(180deg,rgba(47,211,148,.08),rgba(255,255,255,.02));box-shadow:0 20px 60px -30px rgba(0,176,112,.45)}
+.s-answer[hidden]{display:none}
+.s-answer.s-note{border-color:var(--line-2);background:rgba(255,255,255,.035);box-shadow:none}
+.s-answer.s-note .md{color:var(--ink-2)}
+.s-answer .md{overflow-wrap:anywhere}
+.s-answer .who{margin-bottom:6px}
+.s-answer .status{margin-bottom:0}
+.s-cite{font:inherit;font-size:.88em;font-weight:600;color:var(--mint);background:rgba(47,211,148,.1);border:1px solid rgba(47,211,148,.3);border-radius:7px;padding:0 4px;margin:0 1px;cursor:pointer;line-height:1.3;vertical-align:1px}
+.s-cite:hover{background:rgba(47,211,148,.2)}
+
+/* the list */
+.s-list{list-style:none;display:flex;flex-direction:column}
+.s-list[hidden],.s-grid[hidden],.s-foot[hidden]{display:none}
+.s-item{padding:14px 2px 15px;border-bottom:1px solid var(--line);transition:background .6s}
+.s-item:last-child{border-bottom:0}
+.s-link{display:block;text-decoration:none;color:inherit;border-radius:10px}
+.s-site{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-3);min-width:0}
+.s-site span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s-num{flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#04140d;background:var(--mint)}
+.s-item h3{font-family:var(--display);font-weight:600;font-size:18px;line-height:1.3;letter-spacing:-.01em;color:#e3fbf1;margin-top:5px;overflow-wrap:anywhere}
+.s-link:hover h3{text-decoration:underline;text-decoration-color:rgba(47,211,148,.55);text-underline-offset:3px}
+.s-snip{font-size:15px;line-height:1.55;color:var(--ink-2);margin-top:4px;overflow-wrap:anywhere}
+.s-item.flash,.s-tile.flash{animation:sflash 1.6s ease-out}
+@keyframes sflash{0%{background:rgba(47,211,148,.18)}100%{background:transparent}}
+
+/* pictures and videos */
+.s-grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:16px 14px}
+.s-tile{border-radius:16px}
+.s-tile-in{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;border-radius:16px}
+.s-pic{position:relative;display:block;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.s-pic img{display:block;width:100%;height:100%;object-fit:cover}
+.s-tile-in:hover .s-pic{border-color:rgba(47,211,148,.55)}
+.s-pic.wait{background:linear-gradient(100deg,rgba(255,255,255,.04) 30%,rgba(47,211,148,.1) 50%,rgba(255,255,255,.04) 70%) 0 0/300% 100%;animation:swait 1.4s linear infinite}
+@keyframes swait{to{background-position:-150% 0}}
+.s-pic.none::after{content:"No picture";position:absolute;inset:0;display:grid;place-items:center;font-size:12.5px;color:var(--ink-3)}
+.s-dur{position:absolute;right:8px;bottom:8px;z-index:1;font-size:12px;font-weight:600;color:#fff;background:rgba(5,7,10,.78);padding:2px 7px;border-radius:7px}
+.s-cap{font-size:14px;font-weight:500;line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.s-host{font-size:12.5px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s-foot{font-size:12.5px;line-height:1.5;color:var(--ink-3)}
+
+/* the door on the home screen and in the + menu */
+.s-chip span svg{width:14px;height:14px;vertical-align:-2px}
+.menu i svg{width:18px;height:18px}
+
+@media (max-width:760px){
+  .search{gap:12px;padding-top:4px}
+  .s-title{font-size:21px}
+  .s-box{min-height:56px;padding:5px 5px 5px 15px;border-radius:26px;gap:8px}
+  .s-form::before{border-radius:26px}
+  .s-box input{font-size:16px}
+  .s-kinds{gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .s-kinds::-webkit-scrollbar{display:none}
+  .s-kinds button{flex:none;padding:7px 14px}
+  .s-answer{padding:14px 16px 12px;border-radius:18px}
+  .s-item h3{font-size:17px}
+  .s-snip{font-size:14.5px}
+  .s-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .s-pic.wait,.s-item.flash,.s-tile.flash{animation:none}
+}

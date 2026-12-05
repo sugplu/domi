@@ -1,0 +1,30 @@
+# .dev.vars.example
+#
+# Domi needs NO secrets to run. There is no API key, token or password anywhere in it:
+# - the AI runs through the Workers AI binding of the Cloudflare account you signed in to with
+#   `npx wrangler login`;
+# - every live source it reads (news, weather, Wikipedia, roads, Hacker News, crypto prices) is a
+#   free public feed that needs no key;
+# - reports are read with your own wrangler sign-in (node scripts/reports.mjs), not through the Worker.
+#
+# You only need a .dev.vars file to change a setting for `npx wrangler dev` on your own machine.
+# Copy this file to .dev.vars (.gitignore keeps it out of git: never commit it), then take the # off
+# the lines you want. The names and their meaning are the "vars" in wrangler.jsonc.
+
+# A fake AI: no Workers AI call and no spend (the same as `npm run dev:mock`).
+# MOCK_AI=1
+
+# The day's spending cap for everybody together, in US dollars, and its parts.
+# DAILY_USD_CAP=0.25
+# IMAGE_DAILY_USD_CAP=0.10
+# VOICE_DAILY_CHARS=5000
+
+# One person's share of the day (one IPv4 address, or one IPv6 /64).
+# IP_DAILY_USD_CAP=0.05
+# IP_VOICE_DAILY_CHARS=1500
+
+# The one optional secret: ONION_KEY, only if you run an onion mirror in front of your copy (SELF-HOSTING.md,
+# section 9). In production store it with `npx wrangler secret put ONION_KEY`, never in a file you commit.
+# To try the onion pool locally, give it any made-up value of 32 characters or more, and send the same value in
+# the X-Domi-Via-Onion header.
+# ONION_KEY=

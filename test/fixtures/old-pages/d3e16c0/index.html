@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Domi · the Dominares AI</title>
+<meta name="description" content="Domi is Dominares' own AI. Quick answers, live news, weather and California roads, pictures on demand, photo and document reading, and a voice you can talk to. Free, no account, nothing stored.">
+<link rel="canonical" href="https://domi.dominares.org/">
+<meta name="theme-color" content="#05070a">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dominares">
+<meta property="og:title" content="Domi · the Dominares AI">
+<meta property="og:description" content="Ask anything. Domi's already on it. Live news, weather and roads, pictures, photos, documents and voice. Free, nothing stored.">
+<meta property="og:url" content="https://domi.dominares.org/">
+<meta property="og:image" content="https://domi.dominares.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-title" content="Domi">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/domi.css?v=3">
+<script type="module" src="/js/app.js?v=3"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Domi","url":"https://domi.dominares.org/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Dominares","url":"https://dominares.org/"}}</script>
+</head>
+<body class="empty">
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="dmark" viewBox="0 0 113 100"><g transform="translate(24.93 0) skewX(-14)" fill="currentColor"><path d="M0 0H20V80H60V100H0Z"/><path d="M28 0H64L88 24V76L68 96V20H28Z"/><path d="M35 41H53V59H35Z"/></g></symbol>
+</svg>
+
+<div class="sky" aria-hidden="true">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+  <div class="stars"></div>
+</div>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="Domi home">
+      <svg viewBox="0 0 113 100" aria-hidden="true"><use href="#dmark"/></svg>
+      <span class="word">DOMI</span>
+    </a>
+    <div class="actions">
+      <a class="btn btn-ghost study-link" href="/study">Study</a>
+      <label class="switch" title="Think harder: a reasoning model, slower but sharper">
+        <input type="checkbox" id="think">
+        <span class="track" aria-hidden="true"></span>
+        <span class="lbl">Think</span>
+      </label>
+      <label class="switch" title="Plain answers, no jokes">
+        <input type="checkbox" id="straight">
+        <span class="track" aria-hidden="true"></span>
+        <span class="lbl">Straight</span>
+      </label>
+      <button class="btn btn-ghost" id="newchat" type="button" title="New chat (Ctrl/⌘ K)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span>New chat</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap stage" id="main">
+  <section class="hero" id="hero">
+    <div class="orb" aria-hidden="true"><svg viewBox="0 0 113 100"><use href="#dmark"/></svg></div>
+    <p class="eyebrow"><b>Live</b> News, weather, roads, pictures and voice</p>
+    <h1>Ask anything.<br><span class="glow">Domi's already on it.</span></h1>
+    <p class="lede">Quick answers, sharp opinions, and what's happening right now. Free, no account, nothing saved.</p>
+  </section>
+
+  <section class="thread" id="thread" aria-live="polite" aria-label="Conversation"></section>
+
+  <div class="dock" id="dock">
+    <div class="attach" id="attach" hidden></div>
+    <form class="ask" id="ask" action="/" method="get" role="search">
+      <div class="askbox">
+        <button class="tool-btn" id="plus" type="button" aria-label="Add a photo, document or tool" aria-haspopup="menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+        <label for="q" class="sr">Ask Domi</label>
+        <textarea id="q" name="q" rows="1" maxlength="6000" placeholder="Ask Domi" aria-describedby="hint" autocomplete="off" enterkeyhint="send"></textarea>
+        <button class="tool-btn" id="mic" type="button" aria-label="Talk instead of typing" title="Talk instead of typing">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+        <button class="tool-btn voice-btn" id="voice" type="button" aria-label="Voice mode: talk with Domi hands-free" title="Voice mode (hands-free)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button class="send" id="send" type="submit" aria-label="Send">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="menu" id="menu" role="menu" hidden>
+        <button type="button" role="menuitem" data-act="photo"><i>▣</i><span><b>Add a photo</b><small>Ask me about it</small></span></button>
+        <button type="button" role="menuitem" data-act="doc"><i>▤</i><span><b>Add a document</b><small>PDF, Word, Excel, CSV, text</small></span></button>
+        <button type="button" role="menuitem" data-act="image"><i>✦</i><span><b>Make an image</b><small>Describe it, Domi paints it</small></span></button>
+        <button type="button" role="menuitem" data-act="brief"><i>☀</i><span><b>What's up today?</b><small>Weather, headlines, I-5 and I-15</small></span></button>
+        <button type="button" role="menuitem" data-act="roast"><i>✎</i><span><b>Roast my site, nicely</b><small>Paste a link, get a witty UX review</small></span></button>
+        <button type="button" role="menuitem" data-act="caption"><i>#</i><span><b>Caption this</b><small>Photo in, TikTok/Reels captions out</small></span></button>
+        <button type="button" role="menuitem" data-act="trip"><i>↗</i><span><b>Trip check</b><small>Live roads + weather where you're going</small></span></button>
+        <button type="button" role="menuitem" data-act="error"><i>!</i><span><b>Explain this error</b><small>Paste an error, get the fix</small></span></button>
+      </div>
+      <input type="file" id="photoIn" accept="image/*" class="sr" tabindex="-1" aria-hidden="true">
+      <input type="file" id="docIn" class="sr" tabindex="-1" aria-hidden="true">
+    </form>
+    <p class="hint" id="hint" hidden></p>
+    <nav class="chips" id="chips" aria-label="Try asking">
+      <button class="chip" type="button" data-act="brief"><span>☀</span>What's up today?</button>
+      <button class="chip" type="button" data-act="image"><span>✦</span>Make an image</button>
+      <a class="chip" href="/?q=What%27s+happening+in+the+world+today%3F"><span>◉</span>World news today</a>
+      <a class="chip" href="/?q=How%27s+I-5+right+now%3F"><span>↗</span>How's I-5 right now?</a>
+      <button class="chip" type="button" data-act="roast"><span>✎</span>Roast my site, nicely</button>
+      <button class="chip" type="button" data-act="photo"><span>▣</span>Ask about a photo</button>
+      <a class="chip" href="/study"><span>✚</span>Domi Study</a>
+    </nav>
+    <p class="note" id="note">Domi can be wrong. Check anything important. <a href="/privacy">Privacy</a></p>
+  </div>
+  <noscript><p class="note">Domi needs JavaScript to chat. Everything else on this page works without it.</p></noscript>
+</main>
+
+<footer class="foot planet">
+  <div class="limb" aria-hidden="true"><div class="horizon"></div></div>
+  <div class="wrap fbar">
+    <a class="made" href="https://dominares.org/" rel="noopener">
+      <svg viewBox="0 0 113 100" aria-hidden="true"><use href="#dmark"/></svg>
+      <span>Made by Dominares</span>
+    </a>
+    <nav class="flinks" aria-label="Footer">
+      <a href="/study">Domi Study</a>
+      <a href="/privacy">Privacy</a>
+      <a href="mailto:support@dominares.org">support@dominares.org</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="voice" id="voiceUI" hidden role="dialog" aria-modal="true" aria-label="Voice mode">
+  <div class="vin">
+    <p class="vkick">Voice mode</p>
+    <button class="vorb" id="vorb" type="button" aria-label="Tap to stop listening or skip"><svg viewBox="0 0 113 100" aria-hidden="true"><use href="#dmark"/></svg></button>
+    <p class="vstate" id="vstate" aria-live="polite">Listening…</p>
+    <p class="vsaid" id="vsaid"></p>
+    <div class="vacts">
+      <button class="btn btn-ghost" id="vtap" type="button">Done talking</button>
+      <button class="btn btn-light" id="vend" type="button">End voice mode</button>
+    </div>
+    <p class="fine">Talk, pause, and Domi answers out loud. Tap the D to skip ahead.</p>
+  </div>
+</div>
+</body>
+</html>

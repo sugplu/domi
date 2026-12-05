@@ -1,0 +1,21 @@
+{
+  "name": "Domi · the Dominares AI",
+  "short_name": "Domi",
+  "description": "Dominares' own AI: live news, weather and roads, pictures, photo and document reading, voice, and a student version.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#05070a",
+  "theme_color": "#05070a",
+  "categories": ["utilities", "education", "news"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Domi Study", "short_name": "Study", "url": "/study", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "What's up today?", "short_name": "Today", "url": "/#q=What%27s+happening+in+the+world+today%3F", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
