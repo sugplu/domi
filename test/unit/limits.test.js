@@ -1,3 +1,4 @@
+import { isOnionV3 } from "../../src/onion.js";
 // The public launch's daily limits (the owner's decision, 2026-12-03): $3.00 a day in all, pictures $1.00 of it,
 // speech 30,000 characters. And each visitor's share of that day. The numbers are written in three places
 // (wrangler.jsonc, the defaults in src/budget.js, the pages and README): this test holds them together.
@@ -64,11 +65,13 @@ describe("the daily limit: $3.00 a day, pictures $1.00, speech 30,000 characters
     expect(c.onionUsd).toBe(0.5);
     expect(c.onionUsd / c.total).toBeLessThanOrEqual(0.2);
     expect(c.onionVoiceChars).toBe(c.net48VoiceChars);
-    // no address until the owner sets one that works; ONION_KEY only ever as a Worker secret
-    for (const vars of [production, config.env.preview.vars, config.env.mock.vars]) {
-      expect(vars.ONION_ADDRESS).toBe("");
-      expect(vars.ONION_KEY).toBeUndefined();
-    }
+    // production names the live mirror (2026-12-05) and it must be a valid v3 address; preview and mock name none;
+    // ONION_KEY only ever as a Worker secret
+    // (a copy someone else hosts has its own address, or none: the public example config says "")
+    if (production.SITE_ORIGIN === "https://domi.dominares.org") expect(isOnionV3(production.ONION_ADDRESS)).toBe(true);
+    else expect(production.ONION_ADDRESS === "" || isOnionV3(production.ONION_ADDRESS)).toBe(true);
+    for (const vars of [config.env.preview.vars, config.env.mock.vars]) expect(vars.ONION_ADDRESS).toBe("");
+    for (const vars of [production, config.env.preview.vars, config.env.mock.vars]) expect(vars.ONION_KEY).toBeUndefined();
   });
 
   it("the defaults in the code are production's numbers, so a missing variable changes nothing", () => {

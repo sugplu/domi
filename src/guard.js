@@ -69,6 +69,18 @@ export async function llamaGuard(ai, stub, messages, feature = "guard") {
   }
 }
 
+/**
+ * The main chat's reading of an answer's verdict: "unsafe" for S6 alone (Llama Guard's "specialized advice": money,
+ * health and legal information) counts as passed. Measured 2026-12-10: S6 alone refused "should I refinance my
+ * student loans" and the label dose of ibuprofen, answers the house rules ask for (the real answer first, a pro for
+ * what could hurt). Every other category, S6 together with another one, a broken check and a tapped-out one are
+ * unchanged, and Study keeps S6 as it was.
+ */
+export function chatVerdict(g) {
+  if (g && g.safe === false && !g.tappedOut && Array.isArray(g.categories) && g.categories.length > 0 && g.categories.every((c) => c === "S6")) return { ...g, safe: true, advice: true };
+  return g;
+}
+
 // ---------- image prompt rules ----------
 // Cheap word rules first: a prompt that breaks one never reaches any model. The text is checked
 // in several spellings: as typed; with runs of a repeated letter squeezed ("naaaked"); without

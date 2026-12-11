@@ -151,7 +151,7 @@ describe("the cost maths, from the ledger's own price table", () => {
   });
   it("an answer costs under a tenth of a cent on the fast model and about a fifth of a cent on the stronger one", () => {
     expect(sizes.inTokens).toBeGreaterThan(2800);
-    expect(sizes.inTokens).toBeLessThan(4200);
+    expect(sizes.inTokens).toBeLessThan(4500);
     expect(fast).toBeGreaterThan(0.0006);
     expect(fast).toBeLessThan(0.0009);
     expect(strong).toBeGreaterThan(0.0017);

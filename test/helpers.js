@@ -41,12 +41,30 @@ export function memoryStorage() {
   };
 }
 
+/**
+ * A real Durable Object takes one call at a time while a call waits on its storage (its input gate), and every
+ * Budget method waits on nothing else: a reserve and a settle sent at the same moment never read the same old state.
+ * The in-memory storage has no such gate, so the stand-in runs an object's calls one after another.
+ */
+function gated(obj) {
+  let gate = Promise.resolve();
+  for (const name of Object.getOwnPropertyNames(Budget.prototype)) {
+    if (name === "constructor" || typeof Budget.prototype[name] !== "function") continue;
+    obj[name] = (...args) => {
+      const p = gate.then(() => Budget.prototype[name].apply(obj, args));
+      gate = p.catch(() => {});
+      return p;
+    };
+  }
+  return obj;
+}
+
 export function fakeBudgetNamespace(env) {
   const objs = new Map();
   return {
     idFromName: (n) => n,
     get: (id) => {
-      if (!objs.has(id)) objs.set(id, new Budget({ storage: memoryStorage() }, env));
+      if (!objs.has(id)) objs.set(id, gated(new Budget({ storage: memoryStorage() }, env)));
       return objs.get(id);
     },
     objs,

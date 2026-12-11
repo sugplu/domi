@@ -2,7 +2,8 @@
 // (status, sources, delta, image, retract, done, error). The model may call tools (up to 2
 // rounds). Progress (status, sources) streams as it happens, but the ANSWER is held on the
 // server until Llama Guard has read it, then sent in one piece. If the check is tapped out or
-// breaks, no answer is sent (fail closed).
+// breaks, no answer is sent (fail closed). A plain answer may be sent in two pieces, each only after
+// Llama Guard has read the text it is part of (EARLY_FIRST: "the early first part", in handleChat).
 //
 // Extras on the same endpoint:
 // - photo: a data URL attached to the latest message (Gemma 4 vision reads it). Only a picture Domi
@@ -44,7 +45,7 @@ import { linksIn } from "./tools/readlink.js";
 import { budgetMeter, estimateChatUsd, estimateTokens, actualUsd, utf8Bytes, capMessage, rememberProof, provenProofs, pictureProof, turnText, PRICES, limitKey } from "./budget.js";
 import { aiFor, BRAIN, THINKER } from "./ai.js";
 import { parseImageDataUrl, imageIntent, makeImage, readSource, promptTag, SIZES } from "./media.js";
-import { llamaGuard } from "./guard.js";
+import { llamaGuard, chatVerdict } from "./guard.js";
 import { plainLinks, linkAllowList } from "./links.js";
 import { wantsCode, wantsBuild, wantsDiagram, carriesDeviceResult, isHard, mayGoStrong, STRONG_MAX_TOKENS, STRONG_EFFORT } from "./route.js";
 import { drawsSomething, drawingRefusal } from "./drawing.js";
@@ -95,6 +96,21 @@ export function fitToolText(results, max = DEEP_TOOL_CHARS) {
 
 const THINK_MAX_TOKENS = 3000;
 
+/**
+ * A tool call the model wrote out as words instead of making it (Gemma does this when it wants another tool and has
+ * none left: `<|tool_call>call:web_search{...}<tool_call|>`). It is never an answer: it is cut out before the answer
+ * is put together, so the person never sees it.
+ */
+const RAW_TOOL_CALL = /<\|?tool_call\|?>[\s\S]*?(?:<\/?tool_call\|?>|$)/g;
+export function stripRawToolCalls(text) {
+  return String(text || "").replace(RAW_TOOL_CALL, "").replace(/<\|"\|>/g, '"').trim();
+}
+/** Said to the model after the last tool results it will get, so it writes the answer instead of asking for more. */
+export const LAST_TOOLS_NOTE = "\n\n(Domi: no more tool calls are available for this answer. Write the final answer now from the results above. If they don't hold the answer, say what you know from training, say plainly that it is as of your training and you couldn't confirm it live, and never write a tool call as text.)";
+
+/** The one retry after tools answered and the model wrote nothing. */
+export const RETRY_NOTE = "(Domi: you have the tool results above and no more tool calls. Write the answer to my last question now, in your normal voice, citing the numbered lines you use. If the results don't hold it, say what you know from training and that you couldn't confirm it live.)";
+
 export const BLANK_ANSWER = "Hmm, I drew a blank on that one. Try asking it another way?";
 export const THINK_BLANK = "I thought about it so hard I ran out of room. Try a narrower question?";
 export const ANSWER_BLOCKED = "I started on an answer, but it didn't pass my safety check, so I'm not sending it. Try asking another way?";
@@ -108,6 +124,55 @@ export const BUILD_FROM_MATERIAL = "Building from attached material isn't possib
  */
 export function canvasRuns(env) {
   return String(env?.CANVAS_RUN ?? "on").trim().toLowerCase() === "on";
+}
+
+/**
+ * The early first part: the EARLY_FIRST var, "on" in every environment (wrangler.jsonc). Like CANVAS_RUN, only "on"
+ * counts (and a missing var, which is the default): "off", or a typo, turns it off, and every answer is then sent in
+ * one piece after its one check, exactly as before the feature.
+ */
+export function earlyFirstOn(env) {
+  return String(env?.EARLY_FIRST ?? "on").trim().toLowerCase() === "on";
+}
+
+/** A first part is at least this long and ends at a blank line; from EARLY_SENTENCE characters on, a sentence end will do. */
+export const EARLY_MIN = 160;
+export const EARLY_SENTENCE = 320;
+/** No break found in this much text: the answer goes out in one piece. */
+export const EARLY_MAX = 2000;
+
+/**
+ * The first part of an answer that is still being written (`raw`: the model's text so far), to check and show early.
+ * Answers a string (the part), null (not yet: ask again when more text is in) or false (never for this answer).
+ *
+ * The part is an exact prefix of the finished answer as the page will show it, whatever the model writes after it.
+ * The finished answer is stripRawToolCalls(text).trim().slice(0, MAX_ANSWER_CHARS): the text before the part is only
+ * white space (cut here and there alike); the part ends in a character that is not white space, so the trim at the
+ * end can't reach into it; it is far shorter than the cut; and nothing in the text so far is, or could begin, a raw
+ * tool call or the quote mark stripRawToolCalls rewrites ("<|", "|>", "tool_call": any of them means never), so what
+ * that function removes or rewrites starts after the part. A code fence in the text so far means never too (half a
+ * block of code is no first part).
+ */
+export function firstPart(raw) {
+  const t = String(raw || "").trimStart();
+  if (/<\||\|>|tool_call|```/i.test(t)) return false;
+  if (t.length < EARLY_MIN) return null;
+  let part = "";
+  for (const m of t.matchAll(/\n[^\S\n]*\n/g)) {
+    const p = t.slice(0, m.index).trimEnd();
+    if (p.length >= EARLY_MIN) { part = p; break; }
+  }
+  if (!part && t.length >= EARLY_SENTENCE) {
+    // The last whole sentence in the text so far (white space after it), never a list's number ("2.").
+    // (A run of marks is tried only from its start: without the lookbehind a long run of dots is quadratic.)
+    for (const m of t.matchAll(/(?<![.!?])[.!?]+["'”’)\]*_]*(?=\s)/g)) {
+      const end = m.index + m[0].length;
+      if (end >= EARLY_MIN && !/(?:^|\s)\d{1,3}$/.test(t.slice(0, m.index))) part = t.slice(0, end);
+    }
+  }
+  if (!part) return t.length > EARLY_MAX ? false : null;
+  if (part.length > EARLY_MAX || part.endsWith("<") || stripRawToolCalls(part) !== part) return false;
+  return part;
 }
 
 const STUDY_TOOLS = new Set(["calculate", "convert_units", "wikipedia", "date_time"]);
@@ -545,6 +610,23 @@ export async function handleChat(request, env, ctx = {}) {
   const run = (async () => {
     // The open reservation, if any. `unused` = its model call never ran (it is settled at $0).
     let held = res0.id ? { id: res0.id, unused: true } : null;
+    // THE EARLY FIRST PART (EARLY_FIRST). A plain answer is sent in two checked parts, so its first words show while
+    // the rest is still being written: once the first part is in (firstPart), Llama Guard reads [question, that part],
+    // and only when it passes is the part sent. When the answer is whole, Llama Guard reads ALL of it as before, and
+    // only then is the rest sent; if that check fails, `retract` replaces what was shown, as before. The rule holds:
+    // no character reaches the page unless it was in text Llama Guard had read and passed.
+    // `early`: { part, done (the check and the send, never rejects), sent, dead (must not be sent any more) }.
+    // `shown()`: the part the page shows now, or "". `unsend()`: takes it back (the page's text is empty again).
+    let early = null;
+    const shown = () => (early?.sent ? early.part : "");
+    const unsend = async () => {
+      if (early) {
+        early.dead = true;
+        await early.done;
+        if (early.sent) await out.send("retract", { text: "" });
+      }
+      early = null;
+    };
     try {
       if (canned) {
         await out.send("delta", { text: canned.reply });
@@ -586,6 +668,38 @@ export async function handleChat(request, env, ctx = {}) {
       let askArea = false;
       let fellBack = false;
       let strongAnswered = false;
+      let retriedRun = false;
+      // Plain answers only. Everything that can rewrite or replace an answer after its check is ruled out here, so
+      // the part sent early stays an exact prefix of the answer: no Study, no Think, no build, no stronger model, no
+      // attached material in this message, in the chat or behind an earlier answer (webMaterial), no words that
+      // weren't typed, no earlier answer in the context (`outside`: then the answer's links are rewritten). A tool
+      // call ends it too (below), and so does a question the picture rules would refuse a drawing for (watchEarly).
+      const earlyOk = earlyFirstOn(env) && !study && !thinking && !build && chatModel === BRAIN && !outside && !fromOutside && !webMaterial && !opt.link;
+      let earlyText = "";
+      let earlyOff = !earlyOk;
+      const watchEarly = (piece) => {
+        if (earlyOff) return;
+        earlyText += piece;
+        const part = firstPart(earlyText);
+        if (part === null) return;
+        earlyOff = true; // one try an answer
+        // A drawing the picture rules refuse is replaced whole after its check (below): no first part of one.
+        if (part === false || out.closed || drawingRefusal(messages)) return;
+        const mine = (early = { part, sent: false, dead: false, done: null });
+        mine.done = (async () => {
+          try {
+            // The same check as the whole answer's, under its own reservation (llamaGuard settles it whatever
+            // happens). Tapped out, a broken check, "unsafe": nothing is sent early, and the final check decides.
+            const g = chatVerdict(await llamaGuard(ai, stub, [messages[messages.length - 1], { role: "assistant", content: part }], "guard"));
+            if (g.safe === true && !g.tappedOut && !mine.dead && !out.closed) mine.sent = await out.send("delta", { text: part });
+          } catch { /* nothing early */ }
+        })();
+      };
+      // A tool call in the stream: no first part from here on, and one whose check is still out is not sent.
+      const noEarly = () => {
+        earlyOff = true;
+        if (early) early.dead = true;
+      };
       for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
         if (out.closed) return; // the person left: stop spending
         const offer = round < MAX_TOOL_ROUNDS && !tainted && !build ? (noLinks ? toolsNoLinks : tools) : null;
@@ -608,9 +722,24 @@ export async function handleChat(request, env, ctx = {}) {
         if (held) held.unused = false;
         let folded;
         try {
-          folded = await foldChatStream(toStream(await ai.run(chatModel, input)));
+          const watch = round === 0 && !fellBack && chatModel === BRAIN;
+          // The fast model refusing the call outright (a provider hiccup: nothing streamed, nothing billed) gets one
+          // more try after half a second, under the same reservation. A stream that breaks later is not retried.
+          let made;
+          try {
+            made = await ai.run(chatModel, input);
+          } catch (e) {
+            if (chatModel !== BRAIN || retriedRun || out.closed) throw e;
+            retriedRun = true;
+            await new Promise((r) => setTimeout(r, 500));
+            made = await ai.run(chatModel, input);
+          }
+          folded = await foldChatStream(toStream(made), watch ? watchEarly : null, null, noEarly);
         } catch (e) {
+          // The model's stream broke: a first part whose check is still out is not sent after this.
+          if (early) early.dead = true;
           await settle(stub, held?.id, est);
+          if (early) await early.done;
           held = null;
           if (chatModel === THINKER) {
             // The stronger model didn't answer (the whole account gets 20 calls a minute on it): the fast
@@ -626,6 +755,9 @@ export async function handleChat(request, env, ctx = {}) {
         await settle(stub, held?.id, chatModel === THINKER ? Math.max(actualUsd(THINKER, folded.usage, est), strongFloor(input, folded)) : actualUsd(BRAIN, folded.usage, est));
         held = null;
         if (chatModel === THINKER) strongAnswered = true;
+        earlyOff = true;
+        // The first part's check ends before anything else is sent or spent (its reservation is settled by then).
+        if (early) await early.done;
         const calls = folded.toolCalls.slice(0, deep ? (round === 0 ? DEEP_TOOLS_FIRST : DEEP_TOOLS_MORE) : MAX_TOOLS_PER_ROUND);
         if (!calls.length || !input.tools) {
           if (thinking) {
@@ -633,11 +765,17 @@ export async function handleChat(request, env, ctx = {}) {
             if (t === null) return;
             answer += t;
           } else {
-            answer += folded.text;
+            answer += stripRawToolCalls(folded.text);
           }
           break;
         }
         if (out.closed) return;
+        // A TOOL CALL AFTER A FIRST PART. The stream can only say "no tool call" when it ends, and waiting for that
+        // would hold every plain answer to its last word. So a first part may already be on the page when the model
+        // asks for a tool after its opening words (a tool call seen before the part's check came back stops the send:
+        // noEarly). Then the part is taken back (`retract` with no text: the page is empty again) and the answer goes
+        // on as before the feature: held whole, its links checked, sent in one piece after its one check.
+        await unsend();
         // Run the tools in parallel, tell the page what we're doing, then loop for the answer.
         for (const c of calls) out.progress("status", { tool: c.name, text: `${STATUS[c.name] || "Working"}…` });
         // Only the tools offered this round run (a model can name one it wasn't given).
@@ -676,11 +814,31 @@ export async function handleChat(request, env, ctx = {}) {
           content: (!thinking && folded.text) || "",
           tool_calls: calls.map((c) => ({ id: c.id, type: "function", function: { name: c.name, arguments: c.arguments || "{}" } })),
         });
-        calls.forEach((c, i) => convo.push({ role: "tool", tool_call_id: c.id, content: results[i].text }));
+        // The next round is the last word when it gets no tools (the rounds are used up, or outside text is in).
+        const lastTools = round + 1 >= MAX_TOOL_ROUNDS || tainted;
+        calls.forEach((c, i) => convo.push({ role: "tool", tool_call_id: c.id, content: results[i].text + (lastTools && i === calls.length - 1 ? LAST_TOOLS_NOTE : "") }));
         // In think mode Gemma only picks tools; its own words are dropped.
-        if (!thinking && folded.text.trim()) answer += folded.text + "\n\n";
+        if (!thinking && stripRawToolCalls(folded.text)) answer += stripRawToolCalls(folded.text) + "\n\n";
       }
       if (out.closed) return; // nobody to answer: skip the check too
+      // Tools answered but the model wrote nothing (or only a tool call as words, cut above): ask once more, with
+      // no tools, for the answer itself. One try, under its own reservation; a second blank is the blank reply.
+      if (!answer.trim() && !thinking && convo.some((m) => m.role === "tool")) {
+        const again = buildInput([...convo, { role: "user", content: RETRY_NOTE }], null, BRAIN, answerTokens);
+        const est = estimateChatUsd(BRAIN, again);
+        const r = await reserve(stub, est, feature);
+        if (r.ok) {
+          try {
+            const f = await foldChatStream(toStream(await ai.run(BRAIN, again)));
+            await settle(stub, r.id, actualUsd(BRAIN, f.usage, est));
+            answer = stripRawToolCalls(f.text);
+            strongAnswered = false;
+          } catch {
+            await settle(stub, r.id, est);
+          }
+        }
+      }
+      if (out.closed) return;
       answer = answer.trim().slice(0, MAX_ANSWER_CHARS);
       if (!answer) {
         await out.send("delta", { text: thinking ? THINK_BLANK : BLANK_ANSWER });
@@ -691,7 +849,10 @@ export async function handleChat(request, env, ctx = {}) {
       // Tapped out or a broken check: no answer is sent.
       out.progress("status", { tool: "guard", text: study ? "Checking my answer…" : "Double-checking my answer…" });
       const question = messages[messages.length - 1];
-      const g = await llamaGuard(ai, stub, [question, { role: "assistant", content: answer }], study ? "study" : "guard");
+      const g0 = await llamaGuard(ai, stub, [question, { role: "assistant", content: answer }], study ? "study" : "guard");
+      const g = study ? g0 : chatVerdict(g0);
+      // No verdict on the whole answer: a first part already shown is taken back, and the page ends as it did before.
+      if (g.tappedOut || (!g.safe && checkBroke(g))) await unsend();
       if (g.tappedOut) return void (await out.send("error", { code: "tapped_out", message: capMessage(g.capReason) }));
       if (!g.safe && checkBroke(g)) return void (await out.send("error", { code: "check_failed", message: ANSWER_CHECK_FAILED }));
       if (!g.safe) {
@@ -705,7 +866,8 @@ export async function handleChat(request, env, ctx = {}) {
       if (!study && drawsSomething(answer)) {
         const no = drawingRefusal(messages);
         if (no) {
-          await out.send("delta", { text: no });
+          // (Never after a first part: watchEarly asks the same rules first. If it were, the refusal replaces it.)
+          await out.send(shown() ? "retract" : "delta", { text: no });
           await out.send("done", resting({ canned: "drawing" }));
           return;
         }
@@ -714,7 +876,11 @@ export async function handleChat(request, env, ctx = {}) {
       if (outside) answer = plainLinks(answer, linkAllowList(userTexts, sources));
       // The answer passed its check: the web results' chips that waited for it go with it.
       if (heldChips.size) await out.send("sources", { sources: sources.slice(0, 12) });
-      await out.send("delta", { text: answer });
+      // After a first part, the rest of the answer. The part is a prefix of the answer by construction (firstPart, and
+      // nothing above rewrites a plain answer); were it ever not, it is taken back and the answer sent whole.
+      if (shown() && !answer.startsWith(shown())) await unsend();
+      const rest = answer.slice(shown().length);
+      if (rest) await out.send("delta", { text: rest });
       // Which model wrote this answer: the page names it under the answer. Written by this code, never by
       // the model. `strongOff`: the person asked for the stronger model and didn't get it (no room in the
       // budget, or it didn't answer just now).
@@ -740,8 +906,14 @@ export async function handleChat(request, env, ctx = {}) {
         ...(fromOutside ? { outside: true } : {}),
       }));
     } catch {
+      await unsend().catch(() => {});
       await out.send("error", { code: "oops", message: "Something broke on my end. Try that again in a moment?" });
     } finally {
+      // The first part's check never outlives the request (the person left, an error): its reservation is settled.
+      if (early) {
+        early.dead = true;
+        await early.done;
+      }
       if (held?.id) await settle(stub, held.id, held.unused ? 0 : undefined).catch(() => {});
       // Record what the page now shows, before the stream ends, so its Listen button works at once. It is "plain" when
       // it drew on no attached material: a canned reply and a build (the clean room) are fixed text or the question's

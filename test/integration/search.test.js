@@ -373,12 +373,16 @@ describe("what the pages say about web search is what the code does", () => {
     expect(t).toContain("a search costs us about half a cent");
     expect(SEARCH_CHARGE_USD).toBe(0.005);
     // the fair-share numbers are the code's (src/search-quota.js), and the page doesn't promise more than they do
-    const lim = searchLimits({});
+    // (production's numbers, from wrangler.jsonc: its first block of SEARCH_ vars; the code's defaults are smaller)
+    const conf = readFileSync(new URL("../../wrangler.jsonc", import.meta.url), "utf8");
+    const prod = Object.fromEntries(["SEARCH_PERSON_DAILY", "SEARCH_NET56_DAILY", "SEARCH_NET48_DAILY", "SEARCH_RESERVE", "SEARCH_POOL"].map((k) => [k, new RegExp(`"${k}": "(\\d+)"`).exec(conf)[1]]));
+    const lim = searchLimits(prod);
+    expect(lim).toMatchObject({ person: 15, net56: 30, net48: 45, reserve: 160, pool: 400 });
     expect(t).toContain(`each connection gets a few a day: ${lim.person} for one address, with the addresses of an IPv6 network counting together (${lim.net56} for a home's /56, ${lim.net48} for a /48)`);
     expect(t).toContain(`Once ${lim.reserve} or fewer of the day's searches are left, they go to people who haven't searched yet that day`);
     expect(t).toContain("Searches still under way count too, so many at once get no more than one after another.");
-    expect(t).toContain("So one connection can't use up everybody's searches, though someone with fifty or more addresses still could.");
-    expect(t).toContain("about 100 a day for everybody together");
+    expect(t).toContain("So one connection can't use up everybody's searches, though someone with a couple of hundred addresses still could.");
+    expect(t).toContain(`about ${lim.pool} a day for everybody together`);
     expect(t).toContain("your browser doesn't ask another site for them");
     // The search server's rule goes by the words and a first-name list (private-search src/people.js): the page says
     // so, and what that means (many lookups missed, some ordinary searches refused), not more.

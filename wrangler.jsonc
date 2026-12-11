@@ -54,7 +54,7 @@
   // public https://i5.dominares.org and https://vegas.dominares.org APIs.
   // SEARCH: web search through our own Private Search Worker (search.dominares.org), its DomiSearch entrypoint
   // (src/tools/websearch.js). No web address, no secret: only the words, the kind and how many go to it, and it
-  // keeps one number, today's count, under its own daily cap (DOMI_SEARCH_USD there, $0.50 = 100 searches).
+  // keeps one number, today's count, under its own daily cap (DOMI_SEARCH_USD there, $2.00 = 400 searches).
   // Deploy private-search with that entrypoint FIRST, then this. Without the binding web search is just not there.
   "services": [
     { "binding": "I5", "service": "i5-buddy" },
@@ -80,15 +80,16 @@
     "NET48_VOICE_DAILY_CHARS": "6000",
     // The last quarter of the day is kept for people who have spent under a cent today.
     "NEWCOMER_SHARE": "0.25",
-    // Web searches (src/search-quota.js): the search server makes about 100 a day for all of Domi. One address may
-    // make 5 a day, an IPv6 /56 10, a /48 15; once 40 or fewer are left, only people who haven't searched yet today.
-    "SEARCH_PERSON_DAILY": "5",
-    "SEARCH_NET56_DAILY": "10",
-    "SEARCH_NET48_DAILY": "15",
-    "SEARCH_RESERVE": "40",
+    // Web searches (src/search-quota.js): the search server makes about 400 a day for all of Domi (raised from 100 on
+    // 2026-12-10, the owner's decision: at most about $2 a day). One address may make 15 a day, an IPv6 /56 30, a /48 45;
+    // once 160 or fewer are left, only people who haven't searched yet today. The code's own defaults stay 5/10/15/40/100.
+    "SEARCH_PERSON_DAILY": "15",
+    "SEARCH_NET56_DAILY": "30",
+    "SEARCH_NET48_DAILY": "45",
+    "SEARCH_RESERVE": "160",
     // The search server's day for Domi (its DOMI_SEARCH_USD / $0.005), assumed until its first answer of the day says
     // its own numbers. Searches in flight count against it (src/search-quota.js).
-    "SEARCH_POOL": "100",
+    "SEARCH_POOL": "400",
     // Aura-2 voices for speech (English and Spanish).
     "VOICE_EN": "asteria",
     "VOICE_ES": "celeste",
@@ -97,6 +98,10 @@
     // runs it). Anything else turns every Open and Run off: builds answer with their code as text, and the page says
     // Canvas is resting. (README, "The two rules".) Every environment has its own.
     "CANVAS_RUN": "on",
+    // The early first part: "on" sends a plain answer's first part as soon as Llama Guard has passed that part, and
+    // the rest after the check of the whole answer. Anything else: every answer in one piece after its one check.
+    // (README, "The early first part".) Rest it for one deploy with `--var EARLY_FIRST:off`.
+    "EARLY_FIRST": "on",
     // Domi over Tor (README, "Domi over Tor"; src/onion.js). A request is an onion request only when it carries the
     // onion mirror's key, the Worker SECRET ONION_KEY (never a var: `npx wrangler secret put ONION_KEY`); without
     // the secret no request is one. Onion requests share one pool: ONION_DAILY_USD a day and, like one IPv6 /48,
@@ -104,7 +109,8 @@
     "ONION_DAILY_USD": "0.50",
     // The onion address ("<56 letters and digits>.onion") once it works: every HTML page over https then sends
     // Onion-Location, and /anonymous and /privacy show it. Empty: neither ("coming soon").
-    "ONION_ADDRESS": ""
+    // Live since 2026-12-05 (the mirror on the owner's Pro, ~/Dominares/ship/onion).
+    "ONION_ADDRESS": "ktdqddgkqscifdxslhj7dt3g4zab3burzj7jmwdqrovnwmsymr4m2iqd.onion"
   },
 
   "env": {
@@ -153,6 +159,7 @@
         "VOICE_ES": "celeste",
         "SITE_ORIGIN": "https://domi.dominares.org",
         "CANVAS_RUN": "on",
+        "EARLY_FIRST": "on",
         "ONION_DAILY_USD": "0.10",
         "ONION_ADDRESS": ""
       }
@@ -200,6 +207,7 @@
         "SITE_ORIGIN": "https://domi.dominares.org",
         // (The browser test runs with it "on", then again with `--var CANVAS_RUN:off`.)
         "CANVAS_RUN": "on",
+        "EARLY_FIRST": "on",
         "ONION_DAILY_USD": "3.00",
         "ONION_ADDRESS": ""
       }

@@ -465,7 +465,10 @@ describe("fix 5: read_link only opens the person's own links, and no tools after
     expect(brains[0].input.tools.length).toBeGreaterThan(3);
     expect(brains[1].input.messages.find((m) => m.role === "tool").content).toMatch(/UNTRUSTED_PAGE_TEXT/);
     expect(brains[1].input.tools).toBeUndefined();
-    expect(brains.length).toBe(2); // the tool call in round 2 is ignored: no tools were offered
+    // The tool call in round 2 is ignored (no tools were offered). The answer was blank, so the model is asked once
+    // more for the answer itself (round 10's retry), again with no tools: nothing more can be fetched.
+    expect(brains.length).toBe(3);
+    expect(brains[2].input.tools).toBeUndefined();
     expect(seen.filter((u) => !u.includes("cloudflare-dns.com"))).toEqual(["https://tacos.example.com/reviews"]);
     expect(events.filter((x) => x.event === "status" && x.data.tool === "read_link").length).toBe(1);
   });

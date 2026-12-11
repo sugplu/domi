@@ -99,10 +99,14 @@ export const WEB_SEARCH_DEF = {
 };
 
 /** The tool list with web_search added, when the search server is there. */
-export const withWebSearch = (defs, env) => (webSearchOn(env) ? [...defs, WEB_SEARCH_DEF] : defs);
+export const LOOK_UP_WITH_WEB = "Wikipedia article text plus today's newsroom headlines, as numbered lines to cite. For stable background only: history, biographies, places, science, how things work. NOT for anything current (who holds an office now, what someone did lately, new products, reviews, prices): use web_search for those.";
+export const withWebSearch = (defs, env) =>
+  webSearchOn(env)
+    ? [...defs.map((d) => (d.function.name === "look_up" ? { ...d, function: { ...d.function, description: LOOK_UP_WITH_WEB } } : d)), WEB_SEARCH_DEF]
+    : defs;
 
 /** The house rules' line about web search when it is there (src/persona.js puts it in place of "There is NO general web search"). */
-export const WEB_SEARCH_RULE = "web_search searches the open web through Dominares' own server: use it for what needs the web, look_up for encyclopedic facts. Cite both by line number like [1], at most two per fact; never invent a source; if a search finds nothing, say so. Search words: a few plain words for the topic, never the user's name, notes or personal details. Never use it to find a private person's phone, email, address or whereabouts.";
+export const WEB_SEARCH_RULE = "web_search searches the open web through Dominares' own server. Call it FIRST for anything current: who holds an office now, what someone said or did lately, new products, prices, 'latest'. look_up is for stable background. Cite both by line number like [1], at most two per fact; never invent a source; if a search finds nothing, say so. Search words: a few plain words for the topic, never the user's name, notes or personal details. Never use it to find a private person's phone, email, address or whereabouts.";
 /**
  * The house rules' line while attached material is in what the model reads (this question, an earlier one, or an
  * earlier answer that drew on it): web search is not offered (src/chat.js), and a New chat turns it back on.

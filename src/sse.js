@@ -106,8 +106,9 @@ function parseDataLine(line) {
  * (assembled by index), finish reason and usage. Seen on 2026-12-02 for Gemma 4: every chunk
  * carries an incremental `usage` (first chunk = prompt), tool calls arrive as
  * `delta.tool_calls[{index,id,function:{name,arguments}}]` with arguments split across chunks.
+ * onToolCall() is called (not awaited) for every chunk that carries a tool call.
  */
-export async function foldChatStream(stream, onDelta, onReasoning) {
+export async function foldChatStream(stream, onDelta, onReasoning, onToolCall) {
   const calls = [];
   let text = "";
   let finish = null;
@@ -148,6 +149,7 @@ export async function foldChatStream(stream, onDelta, onReasoning) {
         await onDelta?.(d.content);
       }
       if (Array.isArray(d.tool_calls)) {
+        if (d.tool_calls.length) onToolCall?.();
         for (const tc of d.tool_calls) {
           const i = Number.isInteger(tc.index) ? tc.index : calls.length;
           const slot = (calls[i] ||= { id: "", name: "", arguments: "" });

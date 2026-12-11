@@ -75,8 +75,24 @@ promise /privacy and /anonymous make.
   model (DeepSeek V4.1 Flash) writes the final answer, so it's slower but sharper. Its scratch work shows only as
   "Thinking harder… (N words)".
 - **Every answer is checked before it is sent.** Progress (status lines, source chips) streams as it happens, but
-  the answer itself waits on the server until Llama Guard 3 has read it, then arrives in one piece. Unsafe = a
+  the answer itself waits on the server until Llama Guard 3 has read it (a plain answer's first part may arrive early after its own check: next point). Unsafe = a
   short refusal instead (or the 988 reply); a broken or tapped-out check = no answer (fails closed).
+- **Money, health and legal answers are not refused for being advice.** In the main chat a Llama Guard verdict of
+  S6 alone ("specialized advice") counts as passed (`chatVerdict`, `src/guard.js`): measured 2026-12-10, S6 alone
+  refused a student-loan refinance question and the label dose of ibuprofen. Any other category, S6 with another
+  one, and Study are unchanged.
+- **The early first part** (`EARLY_FIRST`, a wrangler var, `"on"` in every environment; anything else turns it off,
+  for one deploy with `--var EARLY_FIRST:off`). A plain answer shows its first words while the rest is still being
+  written, in two checked parts: once a first part is in (160 characters or more, up to a blank line; or the last
+  whole sentence once 320 are in), Llama Guard reads the question and that part, and only if it passes is the part
+  sent. When the answer is whole, Llama Guard reads all of it as always, and only then is the rest sent; if that
+  check fails, the refusal replaces what was shown (`retract`). So no character reaches the page unless it was in
+  text Llama Guard had read and passed. Plain only: fast model, no Study, Think, build, document, photo, device
+  result, words that weren't typed, attached material or an earlier answer in the chat, no tool call, no code fence
+  or raw tool call in the text so far, no question the picture rules would refuse a drawing for; every other
+  answer waits whole, as above. A tool call after a first part was shown takes it back (`retract` with no text) and
+  the answer goes on held whole; so does a final check that didn't answer, before its error.
+  (`src/chat.js` firstPart and handleChat; `test/integration/early-first.test.js`.)
 - **Links after untrusted text**: when a question that wasn't typed (a link, a suggestion, a paste: the page sends
   `link: true`), a document, a photo, a page read with a link, any live tool result or an
   earlier answer is in the request, only the person's own links (exactly as typed), that request's source chips
@@ -370,7 +386,7 @@ promise /privacy and /anonymous make.
 
 | Route | What |
 |---|---|
-| `POST /api/chat` | SSE: `status`, `sources` (a web search's chips come only with the answer, once it passed its check), `delta` (the checked answer, in one piece), `image`, `retract` (a refusal in place of an answer that failed its check), `by`, `done` (`build: true` on a build; `cleanRoom: true` on a build answered from the clean room while CANVAS_RUN is on: the only mark that gives an answer an Open or a Run; `canvas: "resting"` on every chat answer while it is off; `canned: "build_material"` for a build asked with attached material; `outside: true` when outside text was in front of the model), `error`. Body: `messages` (a question that carried attached material has `outside: true`: web search stays off while the chat holds one), `straight`, `think`, `photo` (data URL), `photoPrompt` (the `prompt` that came with Domi's picture, to edit it), `doc` {name,text}, `make:"image"`, `size`, `skill` (roast, caption, trip, error, deep, build: a build keeps the newest message and nothing else of the body), `notes` {about,how}, `outside:true` (the question carries a result from the device: never built; so is one whose words carry the device marker), `link:true` (the words weren't typed: the answer's links are checked), `area:true` (the person tapped Use my rough area), `mode:"study"` + `skill` (tutor, explain, essay, math) + `grade` 0-7 + `reveal` |
+| `POST /api/chat` | SSE: `status`, `sources` (a web search's chips come only with the answer, once it passed its check), `delta` (checked answer text, appended by the page: the whole answer in one piece, or a plain answer's first part and then its rest, see EARLY_FIRST), `image`, `retract` (replaces everything shown: a refusal in place of an answer that failed its check, or no text when a first part is taken back), `by`, `done` (`build: true` on a build; `cleanRoom: true` on a build answered from the clean room while CANVAS_RUN is on: the only mark that gives an answer an Open or a Run; `canvas: "resting"` on every chat answer while it is off; `canned: "build_material"` for a build asked with attached material; `outside: true` when outside text was in front of the model), `error`. Body: `messages` (a question that carried attached material has `outside: true`: web search stays off while the chat holds one), `straight`, `think`, `photo` (data URL), `photoPrompt` (the `prompt` that came with Domi's picture, to edit it), `doc` {name,text}, `make:"image"`, `size`, `skill` (roast, caption, trip, error, deep, build: a build keeps the newest message and nothing else of the body), `notes` {about,how}, `outside:true` (the question carries a result from the device: never built; so is one whose words carry the device marker), `link:true` (the words weren't typed: the answer's links are checked), `area:true` (the person tapped Use my rough area), `mode:"study"` + `skill` (tutor, explain, essay, math) + `grade` 0-7 + `reveal` |
 | `POST /api/image` | `{prompt, size?, photo?, photoPrompt?}` → `{image, width, height, edited, prompt}`. To edit, `photo` must be a picture Domi made in the last 2 hours, sent with `photoPrompt` = the `prompt` that came back with it (else 422) |
 | `POST /api/speak` | `{text, lang?, voice?}` → `audio/mpeg`. `text` must be exactly an answer Domi sent in the last 2 hours (else 403 `not_mine`) |
 | `POST /api/listen` | raw audio body (`audio/webm`, `mp4`, `ogg`, `wav`, `mpeg`) → `{text, language}` |
@@ -414,16 +430,17 @@ under an answer asks for it on purpose (it may use the person's own share past h
 If the stronger model fails (the whole account gets 20 calls a minute on it), Gemma answers that round instead.
 Under every answer the page names the model that wrote it (the `by` event, written by code).
 
-One ordinary answer is about 3,300 tokens in (the system prompt and the tool list, 400 tokens of chat) and 250
-out, plus the answer check: about $0.0007 on Gemma 4 and about $0.0020 on the stronger model (which also bills
+One ordinary answer is about 4,350 tokens in (the system prompt and the tool list, 400 tokens of chat) and 250
+out, plus the answer check: about $0.0008 on Gemma 4 and about $0.0023 on the stronger model (which also bills
 about 350 tokens of light reasoning). What a daily cap buys if it all went to chat (pictures and voice have
-their own sub-caps inside it; divide by about three with those at their full shares):
+their own sub-caps inside it; divide by about three with those at their full shares). A plain answer long enough
+for an early first part (EARLY_FIRST) gets one extra answer check for that part, about $0.0002, not in these numbers:
 
 | Daily cap | Most in a month | Answers a day, all fast | Answers a day, 1 in 4 on the stronger model | Answers a day, all stronger | People at a full $0.05 share |
 |---|---|---|---|---|---|
-| $3 | $90 | about 4,300 | about 2,900 | about 1,500 | 60 |
-| $10 | $300 | about 14,400 | about 9,800 | about 5,000 | 200 |
-| $30 | $900 | about 43,100 | about 29,300 | about 15,000 | 600 |
+| $3 | $90 | about 3,700 | about 2,500 | about 1,300 | 60 |
+| $10 | $300 | about 12,500 | about 8,500 | about 4,300 | 200 |
+| $30 | $900 | about 37,400 | about 25,400 | about 12,900 | 600 |
 
 `test/integration/route.test.js` works these numbers out from the ledger's own price table and fails if this
 table drifts. **Not yet tried on the real model**: DeepSeek V4.1 Flash with tools and `reasoning_effort: "low"`
@@ -503,7 +520,10 @@ is taken from Cloudflare's model page; one real question (about a fifth of a cen
   or **44 IPv6 /48s**, at once or one at a time (51 addresses x 6 at once never do, in any of the orders tried). So one
   person on one connection can't take the day's 100, but **someone with fifty or more addresses (VPN or Tor exits)
   still can**: it costs nothing more (the search server's cap holds, $0.50) and it turns web search off for everyone
-  until midnight Pacific. If that happens, lower `SEARCH_PERSON_DAILY` or raise `SEARCH_RESERVE` here, or raise the
+  until midnight Pacific. **Since 2026-12-10 production runs at three times these shares (15 an address, 30 a /56,
+  45 a /48), with 400 searches a day and a reserve of 160 (the search server's cap is $2.00): the measurements above
+  were made at the code's defaults; at production's numbers using the whole day up takes about 176 IPv4 addresses
+  (16 x 15, then 160 newcomers once each).** If that happens, lower `SEARCH_PERSON_DAILY` or raise `SEARCH_RESERVE` here, or raise the
   cap there. On a day the preview Worker searched before production's first search, the newcomers' part can be up to
   10 smaller until that first answer brings the server's count.
 - **Every chat call** carries the tool and its line in the house rules: about 160 tokens (5.4% of the prompt,

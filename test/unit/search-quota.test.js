@@ -131,9 +131,10 @@ describe("the numbers", () => {
     expect(searchLimits({ SEARCH_PERSON_DAILY: "x", SEARCH_DAY_MAX: "-3" })).toMatchObject({ person: 5, dayMax: Infinity }); // broken numbers fall back
   });
 
-  it("wrangler.jsonc says the same: production's are the defaults, preview has its own 10 a day, the one-address browser test is roomy", () => {
+  it("wrangler.jsonc says the same: production's are the raised ones of 2026-12-10, preview has its own 10 a day, the one-address browser test is roomy", () => {
     const cfg = JSON.parse(readFileSync(new URL("../../wrangler.jsonc", import.meta.url), "utf8").split("\n").filter((l) => !l.trim().startsWith("//")).join("\n"));
-    expect(searchLimits(cfg.vars)).toEqual(searchLimits({}));
+    // production since 2026-12-10 (the owner raised web search): three times the shares, four times the day and the reserve
+    expect(searchLimits(cfg.vars)).toEqual({ ...searchLimits({}), person: 15, net56: 30, net48: 45, reserve: 160, pool: 400 });
     expect(searchLimits(cfg.env.preview.vars)).toEqual({ ...searchLimits({}), dayMax: 10 });
     expect(searchLimits(cfg.env.mock.vars).person).toBeGreaterThanOrEqual(500);
     expect(cfg.env.mock.vars.SEARCH_DAY_MAX).toBeUndefined();

@@ -226,8 +226,8 @@
   {
    "path": "/privacy",
    "file": "public/privacy.html",
-   "bytes": 25521,
-   "sha256": "75f7ab51bb1f83e7a518ac34f7206fba4e43739db2a2d36d362c2e6d853ed30f"
+   "bytes": 25529,
+   "sha256": "06802b2dc200830aa1022e48f78a166a04287a3de3cde78878ffb8d6d62340a2"
   },
   {
    "path": "/private",
