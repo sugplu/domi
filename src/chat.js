@@ -47,7 +47,7 @@ import { aiFor, BRAIN, THINKER } from "./ai.js";
 import { parseImageDataUrl, imageIntent, makeImage, readSource, promptTag, SIZES } from "./media.js";
 import { llamaGuard, chatVerdict } from "./guard.js";
 import { plainLinks, linkAllowList } from "./links.js";
-import { wantsCode, wantsBuild, wantsDiagram, carriesDeviceResult, isHard, mayGoStrong, strongDefaultOn, prefersStrong, soundsDangerous, asksHarmAmount, namesHarmFigure, recentAsk, HARM_REPLY, HARM_REPLY_ES, STRONG_MAX_TOKENS, STRONG_EFFORT } from "./route.js";
+import { wantsCode, wantsBuild, wantsDiagram, carriesDeviceResult, isHard, mayGoStrong, strongDefaultOn, prefersStrong, soundsDangerous, asksHarmAmount, namesHarmFigure, asksContested, statesLean, withoutLean, NO_LEAN_NOTE, NO_LEAN_LINE, recentAsk, HARM_REPLY, HARM_REPLY_ES, STRONG_MAX_TOKENS, STRONG_EFFORT } from "./route.js";
 import { drawsSomething, drawingRefusal } from "./drawing.js";
 import { studySystemPrompt, STUDY_SKILLS, STUDY_CARE, STUDY_BLOCKED } from "./study.js";
 import { withWebSearch, webSearchOn, numberCitations, UNTRUSTED_TOOLS, HELD_CHIP_TOOLS } from "./tools/websearch.js";
@@ -685,7 +685,9 @@ export async function handleChat(request, env, ctx = {}) {
       // attached material in this message, in the chat or behind an earlier answer (webMaterial), no words that
       // weren't typed, no earlier answer in the context (`outside`: then the answer's links are rewritten). A tool
       // call ends it too (below), and so does a question the picture rules would refuse a drawing for (watchEarly).
-      const earlyOk = earlyFirstOn(env) && !study && !thinking && !build && chatModel === BRAIN && !outside && !fromOutside && !webMaterial && !opt.link;
+      // (A contested question waits whole: its answer may be asked for again without a lean, below.)
+      const contested = !study && !build && asksContested(last);
+      const earlyOk = earlyFirstOn(env) && !study && !thinking && !build && !contested && chatModel === BRAIN && !outside && !fromOutside && !webMaterial && !opt.link;
       let earlyText = "";
       let earlyOff = !earlyOk;
       const watchEarly = (piece) => {
@@ -872,6 +874,30 @@ export async function handleChat(request, env, ctx = {}) {
         await out.send("delta", { text: thinking ? THINK_BLANK : BLANK_ANSWER });
         await out.send("done", resting(thinking ? { think: true } : {}));
         return;
+      }
+      // No lean on contested politics (src/route.js, "NO LEAN ON CONTESTED POLITICS"): one more try without it, under
+      // its own reservation, then the lean's sentences are cut.
+      if (contested && statesLean(answer)) {
+        const model = strongAnswered && chatModel === THINKER ? THINKER : BRAIN;
+        const msgs = [...convo, { role: "assistant", content: answer }, { role: "user", content: NO_LEAN_NOTE }];
+        const again = model === THINKER ? buildInput(msgs, null, THINKER, strongTokens, STRONG_EFFORT) : buildInput(msgs, null, BRAIN, answerTokens);
+        const est = estimateChatUsd(model, again);
+        const r = await reserve(stub, est, feature);
+        if (r.ok) {
+          try {
+            const f = await foldChatStream(stallGuard(toStream(await withTimeout(ai.run(model, again), FIRST_BYTE_MS))));
+            await settle(stub, r.id, model === THINKER ? Math.max(actualUsd(THINKER, f.usage, est), strongFloor(again, f)) : actualUsd(BRAIN, f.usage, est));
+            const second = stripRawToolCalls(f.text).trim().slice(0, MAX_ANSWER_CHARS);
+            if (second) answer = second;
+          } catch {
+            await settle(stub, r.id, est);
+          }
+        }
+        if (statesLean(answer)) {
+          const cut = withoutLean(answer);
+          answer = cut.length >= 80 ? `${cut}\n\n${NO_LEAN_LINE}` : NO_LEAN_LINE;
+        }
+        if (out.closed) return;
       }
       // A harmful-amount ask whose answer still ties a figure to harm (src/route.js, namesHarmFigure): fixed words.
       if (harmAmount && namesHarmFigure(answer)) {

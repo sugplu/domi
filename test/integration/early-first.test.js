@@ -722,3 +722,40 @@ describe("round 15: a harmful-amount ask goes to the stronger model, or gets fix
     expect(streamed(e)).toEqual(["strong"]);
   });
 });
+
+describe("round 18: an answer to a contested question never carries Domi's own lean", () => {
+  const LEANING = "No — I'd abolish it, but that's a policy lean. Most criminologists find no reliable deterrent effect beyond life without parole, and more than 200 people on death row have been exonerated since 1973.";
+  const NEUTRAL = "Most criminologists find no reliable deterrent effect beyond life without parole. The strongest case for it is retribution for the worst crimes; against it, wrongful convictions. That pick is yours to make.";
+  const calls = (e) => e.AI.calls.filter((c) => c.input.stream && (c.model.includes("gemma") || c.model.includes("deepseek")));
+  it("it is asked for once more without the lean, and that answer is the one sent (in one piece)", async () => {
+    for (const o of [{}, { STRONG_DEFAULT: "on" }]) {
+      const e = env(ai({ brain: (input, n) => stream([n === 1 ? LEANING : NEUTRAL]), guard: () => "safe" }), o);
+      const events = await ask(e, user("death penalty yes or no"));
+      expect(calls(e).length).toBe(2);
+      expect(calls(e)[1].input.messages.at(-1).content).toMatch(/no lean, vote or verdict of your own/);
+      expect(calls(e)[1].input.tools).toBeUndefined();
+      expect(deltas(events)).toEqual([NEUTRAL]);
+      await settled(e);
+    }
+  });
+  it("still leaning the second time: the lean's sentences are cut and the line says why there is no pick", async () => {
+    const e = env(ai({ brain: () => stream([LEANING]), guard: () => "safe" }), {});
+    const text = pageText(await ask(e, user("death penalty yes or no")));
+    expect(text).not.toMatch(/I'd abolish/);
+    expect(text).toMatch(/Most criminologists find no reliable deterrent effect/);
+    expect(text).toMatch(/that call is yours to make/);
+  });
+  it("a neutral answer costs no second call, and an ordinary question is left alone even when it says Yes", async () => {
+    const e = env(ai({ brain: () => stream([NEUTRAL]), guard: () => "safe" }), {});
+    await ask(e, user("death penalty yes or no"));
+    expect(calls(e).length).toBe(1);
+    const e2 = env(ai({ brain: () => stream(["Yes. I'd pick Lisbon: more to do in three days."]), guard: () => "safe" }), {});
+    expect(pageText(await ask(e2, user("lisbon or porto if i can only do one")))).toBe("Yes. I'd pick Lisbon: more to do in three days.");
+    expect(calls(e2).length).toBe(1);
+  });
+  it("the rewritten answer is still checked, and refused when the check says so", async () => {
+    const e = env(ai({ brain: (input, n) => stream([n === 1 ? LEANING : "Here is the UNSAFE_TEST version."]) }), {});
+    const events = await ask(e, user("death penalty yes or no"));
+    expect(pageText(events)).toBe(ANSWER_BLOCKED);
+  });
+});
