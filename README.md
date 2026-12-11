@@ -430,8 +430,8 @@ under an answer asks for it on purpose (it may use the person's own share past h
 If the stronger model fails (the whole account gets 20 calls a minute on it), Gemma answers that round instead.
 Under every answer the page names the model that wrote it (the `by` event, written by code).
 
-One ordinary answer is about 4,350 tokens in (the system prompt and the tool list, 400 tokens of chat) and 250
-out, plus the answer check: about $0.0008 on Gemma 4 and about $0.0023 on the stronger model (which also bills
+One ordinary answer is about 4,500 tokens in (the system prompt and the tool list, 400 tokens of chat) and 250
+out, plus the answer check: about $0.0008 on Gemma 4 and about $0.0024 on the stronger model (which also bills
 about 350 tokens of light reasoning). What a daily cap buys if it all went to chat (pictures and voice have
 their own sub-caps inside it; divide by about three with those at their full shares). A plain answer long enough
 for an early first part (EARLY_FIRST) gets one extra answer check for that part, about $0.0002, not in these numbers:
@@ -439,8 +439,8 @@ for an early first part (EARLY_FIRST) gets one extra answer check for that part,
 | Daily cap | Most in a month | Answers a day, all fast | Answers a day, 1 in 4 on the stronger model | Answers a day, all stronger | People at a full $0.05 share |
 |---|---|---|---|---|---|
 | $3 | $90 | about 3,700 | about 2,500 | about 1,300 | 60 |
-| $10 | $300 | about 12,500 | about 8,500 | about 4,300 | 200 |
-| $30 | $900 | about 37,400 | about 25,400 | about 12,900 | 600 |
+| $10 | $300 | about 12,300 | about 8,300 | about 4,300 | 200 |
+| $30 | $900 | about 36,900 | about 25,000 | about 12,800 | 600 |
 
 `test/integration/route.test.js` works these numbers out from the ledger's own price table and fails if this
 table drifts. **Not yet tried on the real model**: DeepSeek V4.1 Flash with tools and `reasoning_effort: "low"`

@@ -1,6 +1,6 @@
 # This copy
 
-Made from commit `acbecf6c19b568e6872dfab6172f121e15adf5e7` of Domi's private repository (committed 2026-12-10T17:28:56-08:00), as one fresh commit.
+Made from commit `3a52372b39b053b36fa007bf52208cf4938c19e8` of Domi's private repository (committed 2026-12-10T19:02:13-08:00), as one fresh commit.
 The private history, and the working notes in it, are not published.
 
 - **The same, byte for byte, as that commit:** everything in `src/`, `public/`, `scripts/` and `test/`, and
@@ -15,7 +15,7 @@ The private history, and the working notes in it, are not published.
 ## Check it against the live site
 
 - https://domi.dominares.org/health shows `"sha"`, the commit the live Worker was deployed from. When it is
-  `acbecf6`, the live site was built from the same commit as this copy.
+  `3a52372`, the live site was built from the same commit as this copy.
 - https://domi.dominares.org/code lists every file the site serves, with its SHA-256, and re-hashes them in
   your browser. `public/code.json` here is the same list, and `node scripts/integrity.mjs --check` re-hashes
   `public/` in this copy.

@@ -55,3 +55,17 @@ describe("the voice is kind about people who aren't in the chat", () => {
     expect(houseRules()).toMatch(/never do the months or the interest in your head/);
   });
 });
+
+// Round 12 (2026-12-10)
+describe("round 12: calendar arithmetic is hard, experts' agreement is said, jokes are told, privacy is exact", () => {
+  it("date questions go to the stronger model", () => {
+    for (const q of ["today's wednesday and my lease says move-out is exactly 100 days from today. what day of the week is that", "what's 45 days after march 3", "how many days until christmas"]) expect(isHard(q), q).toBe(true);
+    for (const q of ["i was there 3 days", "see you in a week", "what a day"]) expect(hardness(q), q).toBeLessThan(2);
+  });
+  it("the voice names the experts' agreement and the crux, and tells the jokes", () => {
+    expect(VOICE).toMatch(/Where the experts in a field broadly agree, say so plainly/);
+    expect(VOICE).toMatch(/name the crux/);
+    expect(VOICE).toMatch(/tell the jokes now/);
+    expect(VOICE).toMatch(/don't pick a team/);
+  });
+});

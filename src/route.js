@@ -27,6 +27,8 @@ export const HARD_SCORE = 2;
 const CODE = /```|\b(?:function|regex|regexp|sql|stack ?trace|traceback|exception|segfault|compile|compiler|typeerror|syntaxerror|nullpointer|undefined is not|recursion|big[- ]o|algorithm|refactor|unit test|race condition|deadlock)\b|(?:^|\n)\s*(?:at .+\(.+:\d+:\d+\)|File ".+", line \d+)|[{};]\s*\n.*[{};]/i;
 // Loans, cards and interest with numbers in them: the fast model gets the months and the interest wrong in its head.
 const MONEY_MATH = /\b(?:apr|interest|pay(?:ing)? (?:it )?off|payoff|paid off|monthly payment|mortgage|refinanc\w*|balance transfer|how long (?:till|until|to pay|will it take))\b[\s\S]*\d|\d[\s\S]*\b(?:apr|interest|pay(?:ing)? (?:it )?off|payoff|paid off|monthly payment|mortgage|refinanc\w*|balance transfer)\b/i;
+// Calendar arithmetic ("100 days from Wednesday", "what day of the week"): the fast model miscounts it.
+const DATE_MATH = /\b\d+\s+(?:days?|weeks?|months?|years?)\s+(?:from|after|before|ago|until|till)\b|\bwhat day of the week\b|\bhow many (?:days|weeks) (?:until|till|between|since)\b/i;
 const MATH = /\b(?:solve|prove|proof|derive|derivative|integral|equation|probability|theorem|matrix|eigen|logarithm|factor(?:ise|ize)|simplify|polynomial|standard deviation|compound interest|amortiz|permutation|combination)\b|\d\s*[-+*/^=]\s*\(?\d.*[-+*/^=]\s*\(?\d/i;
 const THINKING = [/\bstep[- ]by[- ]step\b/i, /\bcompar(?:e|ed|ing|ison)\b|\bversus\b|\bvs\.?\b/i, /\bpros and cons\b|\btrade-?offs?\b|\badvantages and disadvantages\b/i, /\b(?:explain|tell me) why\b|\bwhy (?:does|do|did|is|are|would|can't|doesn't)\b/i, /\banaly[sz]e\b|\banalysis\b|\bevaluate\b|\bcritique\b/i, /\b(?:a|the|my) (?:plan|strategy|roadmap|architecture)\b|\bdesign (?:a|an|the)\b/i, /\bdebug\b|\boptimi[sz]e\b|\broot cause\b/i, /\bwhat (?:would|should) (?:i|we|you)\b|\bhow (?:would|should) (?:i|we|you)\b/i];
 
@@ -36,7 +38,7 @@ export function hardness(text, { docChars = 0 } = {}) {
   let score = 0;
   if (t.length > 280) score++; // length alone is never enough: a long paste with "summarise this" stays fast
   if (CODE.test(t)) score += 2;
-  if (MATH.test(t) || (t.length <= 2000 && MONEY_MATH.test(t))) score += 2;
+  if (MATH.test(t) || (t.length <= 2000 && (MONEY_MATH.test(t) || DATE_MATH.test(t)))) score += 2;
   score += Math.min(2, THINKING.filter((re) => re.test(t)).length);
   if ((t.match(/\?/g) || []).length >= 2) score++;
   if (docChars > 8000) score++;

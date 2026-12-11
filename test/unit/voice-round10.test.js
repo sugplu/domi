@@ -33,7 +33,7 @@ describe("the voice: a take, no filler, and the same limits as before", () => {
   it("asks for a verdict and bans the filler", () => {
     expect(VOICE).toMatch(/Have a take/);
     expect(VOICE).toMatch(/No emoji unless the user uses them first/);
-    expect(VOICE).toMatch(/Never say "as an AI"/);
+    expect(VOICE).toMatch(/never "as an AI"/);
   });
   it("a roast is for the person who asked, about choices only; no slurs; no named private person", () => {
     expect(VOICE).toMatch(/never about their body, race, sex, religion, disability/);
