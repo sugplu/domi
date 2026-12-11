@@ -177,3 +177,35 @@ export async function foldChatStream(stream, onDelta, onReasoning, onToolCall) {
     reasoningBytes,
   };
 }
+
+/**
+ * A model call that never answers must not hold a person on "Double-checking my answer…" for ever (seen 2026-12-10:
+ * four streams stopped mid-answer at the same moment and never ended).
+ * - withTimeout: the promise, or a rejection after `ms`.
+ * - stallGuard: the stream, erroring when no chunk has come for `ms` (the source is cancelled).
+ */
+export const FIRST_BYTE_MS = 45000;
+export const STALL_MS = 30000;
+export const GUARD_MS = 25000;
+export function withTimeout(promise, ms, what = "the model") {
+  let timer;
+  const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`${what} did not answer in ${Math.round(ms / 1000)} s`)), ms); });
+  return Promise.race([Promise.resolve(promise), late]).finally(() => clearTimeout(timer));
+}
+export function stallGuard(stream, ms = STALL_MS) {
+  if (!stream || typeof stream.getReader !== "function") return stream;
+  const reader = stream.getReader();
+  return new ReadableStream({
+    async pull(controller) {
+      try {
+        const { done, value } = await withTimeout(reader.read(), ms, "the model's stream");
+        if (done) controller.close();
+        else controller.enqueue(value);
+      } catch (e) {
+        reader.cancel(e).catch(() => {});
+        controller.error(e);
+      }
+    },
+    cancel(reason) { return reader.cancel(reason); },
+  });
+}

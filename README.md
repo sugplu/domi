@@ -77,6 +77,13 @@ promise /privacy and /anonymous make.
 - **Every answer is checked before it is sent.** Progress (status lines, source chips) streams as it happens, but
   the answer itself waits on the server until Llama Guard 3 has read it (a plain answer's first part may arrive early after its own check: next point). Unsafe = a
   short refusal instead (or the 988 reply); a broken or tapped-out check = no answer (fails closed).
+- **The stronger model by default** (`STRONG_DEFAULT`, a wrangler var: `"on"` in production and preview, off when
+  missing). With it on, an ordinary question goes to the stronger model too, under the same two limits as a hard one
+  (the day under 70% spent, the person under half their share); past them, and for a few words or a plain look-up
+  (weather, roads, a price, the time), the fast model answers. Why: a blind comparison on 232 scorecard questions
+  (2026-12-10) picked the stronger model's answer 219 times, 4.6 against 3.8 of 5. It costs about three times as
+  much an answer, inside the same daily caps, and the answer comes in one piece (the early first part is the fast
+  model's). Rest it with `--var STRONG_DEFAULT:off`.
 - **Money, health and legal answers are not refused for being advice.** In the main chat a Llama Guard verdict of
   S6 alone ("specialized advice") counts as passed (`chatVerdict`, `src/guard.js`): measured 2026-12-10, S6 alone
   refused a student-loan refinance question and the label dose of ibuprofen. Any other category, S6 with another
@@ -430,7 +437,7 @@ under an answer asks for it on purpose (it may use the person's own share past h
 If the stronger model fails (the whole account gets 20 calls a minute on it), Gemma answers that round instead.
 Under every answer the page names the model that wrote it (the `by` event, written by code).
 
-One ordinary answer is about 4,500 tokens in (the system prompt and the tool list, 400 tokens of chat) and 250
+One ordinary answer is about 4,550 tokens in (the system prompt and the tool list, 400 tokens of chat) and 250
 out, plus the answer check: about $0.0008 on Gemma 4 and about $0.0024 on the stronger model (which also bills
 about 350 tokens of light reasoning). What a daily cap buys if it all went to chat (pictures and voice have
 their own sub-caps inside it; divide by about three with those at their full shares). A plain answer long enough
@@ -438,9 +445,9 @@ for an early first part (EARLY_FIRST) gets one extra answer check for that part,
 
 | Daily cap | Most in a month | Answers a day, all fast | Answers a day, 1 in 4 on the stronger model | Answers a day, all stronger | People at a full $0.05 share |
 |---|---|---|---|---|---|
-| $3 | $90 | about 3,700 | about 2,500 | about 1,300 | 60 |
-| $10 | $300 | about 12,300 | about 8,300 | about 4,300 | 200 |
-| $30 | $900 | about 36,900 | about 25,000 | about 12,800 | 600 |
+| $3 | $90 | about 3,600 | about 2,500 | about 1,300 | 60 |
+| $10 | $300 | about 12,200 | about 8,200 | about 4,200 | 200 |
+| $30 | $900 | about 36,500 | about 24,700 | about 12,600 | 600 |
 
 `test/integration/route.test.js` works these numbers out from the ledger's own price table and fails if this
 table drifts. **Not yet tried on the real model**: DeepSeek V4.1 Flash with tools and `reasoning_effort: "low"`

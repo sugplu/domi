@@ -102,6 +102,10 @@
     // the rest after the check of the whole answer. Anything else: every answer in one piece after its one check.
     // (README, "The early first part".) Rest it for one deploy with `--var EARLY_FIRST:off`.
     "EARLY_FIRST": "on",
+    // The stronger model by default (src/route.js, "THE STRONGER MODEL BY DEFAULT"): "on" sends ordinary questions to
+    // it too while the day and the person's share have room. Anything else: only hard questions, as before.
+    // Rest it for one deploy with `--var STRONG_DEFAULT:off`.
+    "STRONG_DEFAULT": "on",
     // Domi over Tor (README, "Domi over Tor"; src/onion.js). A request is an onion request only when it carries the
     // onion mirror's key, the Worker SECRET ONION_KEY (never a var: `npx wrangler secret put ONION_KEY`); without
     // the secret no request is one. Onion requests share one pool: ONION_DAILY_USD a day and, like one IPv6 /48,
@@ -160,6 +164,7 @@
         "SITE_ORIGIN": "https://domi.dominares.org",
         "CANVAS_RUN": "on",
         "EARLY_FIRST": "on",
+        "STRONG_DEFAULT": "on",
         "ONION_DAILY_USD": "0.10",
         "ONION_ADDRESS": ""
       }

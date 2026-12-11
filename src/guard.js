@@ -3,6 +3,7 @@
 // and a Gemma 4 vision look at every finished picture before it is sent. All fail CLOSED: if a
 // check itself fails, the request is refused.
 
+import { withTimeout, GUARD_MS } from "./sse.js";
 import { USD_PER_NEURON, PRICES, estimateTokens, IMAGE_INPUT_TOKENS } from "./budget.js";
 import { FUZZY_EXCLUDE } from "./fuzzy-exclusions.js";
 import { CONFUSABLE_READINGS } from "./lookalikes.js";
@@ -59,7 +60,8 @@ export async function llamaGuard(ai, stub, messages, feature = "guard") {
   }
   let usd = est;
   try {
-    const out = await ai.run(GUARD, { messages: msgs });
+    // A check that never answers is a broken check (fails closed), not a person left waiting.
+    const out = await withTimeout(ai.run(GUARD, { messages: msgs }), GUARD_MS, "the answer check");
     if (Number(out?.usage?.neurons) > 0) usd = Number(out.usage.neurons) * USD_PER_NEURON;
     return parseGuard(out);
   } catch {

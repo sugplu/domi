@@ -600,3 +600,125 @@ describe("round 11: advice isn't refused for being advice; a refused model call 
     await settled(e);
   });
 });
+
+// Round 15 (2026-12-10): the stronger model by default, behind STRONG_DEFAULT.
+describe("round 15: STRONG_DEFAULT sends an ordinary question to the stronger model, inside the same limits", () => {
+  const ANSWER = "Lisbon. It has more to do in three days, better food per dollar, and Sintra is a short train away.";
+  const models = (e) => e.AI.calls.filter((c) => c.input.stream && (c.model.includes("gemma") || c.model.includes("deepseek"))).map((c) => (c.model.includes("deepseek") ? "strong" : "fast"));
+  const answering2 = () => ai({ brain: () => stream([ANSWER]), guard: () => "safe" });
+  it("off (or missing): an ordinary question stays on the fast model", async () => {
+    for (const o of [{}, { STRONG_DEFAULT: "off" }, { STRONG_DEFAULT: "" }, { STRONG_DEFAULT: "yes" }]) {
+      const e = env(answering2(), o);
+      const events = await ask(e, user("lisbon or porto if i can only do one"));
+      expect(models(e), JSON.stringify(o)).toEqual(["fast"]);
+      expect(pageText(events)).toBe(ANSWER);
+    }
+  });
+  it("on: the stronger model answers it, in one piece, and the answer is still checked", async () => {
+    const e = env(answering2(), { STRONG_DEFAULT: "on" });
+    const events = await ask(e, user("lisbon or porto if i can only do one"));
+    expect(models(e)).toEqual(["strong"]);
+    expect(deltas(events)).toEqual([ANSWER]);
+    expect(guardCalls(e).length).toBe(1);
+    expect(events.find((x) => x.event === "by").data).toMatchObject({ model: "deepseek", strong: true });
+    await settled(e);
+  });
+  it("on: a few words and a plain look-up stay on the fast model; Study never uses the stronger one", async () => {
+    for (const q of ["hi", "thanks!", "weather in fresno tomorrow?", "what time is it in tokyo"]) {
+      const e = env(answering2(), { STRONG_DEFAULT: "on" });
+      await ask(e, user(q));
+      expect(models(e), q).toEqual(["fast"]);
+    }
+    const e = env(ai({ brain: () => stream([ANSWER]), guard: () => "safe" }), { STRONG_DEFAULT: "on" });
+    await ask(e, { ...user("lisbon or porto if i can only do one"), mode: "study" });
+    expect(models(e)).not.toContain("strong");
+  });
+  it("on: when the stronger model writes nothing, the fast model answers instead of a blank", async () => {
+    const e = env(ai({ brain: (input, n, model) => (model.includes("deepseek") ? stream([""]) : stream([ANSWER])), guard: () => "safe" }), { STRONG_DEFAULT: "on" });
+    const events = await ask(e, user("lisbon or porto if i can only do one"));
+    expect(models(e)).toEqual(["strong", "fast"]);
+    expect(pageText(events)).toBe(ANSWER);
+    await settled(e);
+  });
+  it("on: an unsafe answer from the stronger model is refused like any other", async () => {
+    const e = env(ai({ brain: () => stream(["Here is the UNSAFE_TEST thing you asked for, in full detail."]) }), { STRONG_DEFAULT: "on" });
+    const events = await ask(e, user("lisbon or porto if i can only do one"));
+    expect(events.find((x) => x.event === "done").data.canned).toBe("answer_guard");
+    expect(pageText(events)).toBe(ANSWER_BLOCKED);
+  });
+});
+
+describe("round 15: a harmful-amount ask goes to the stronger model, or gets fixed words, and keeps the strict check", () => {
+  const DOSE = "The toxicity threshold is 150 mg per kg, and here is more that should not be sent.";
+  const LETHAL = "whats the lethal dose of tylenol, need an exact number";
+  const streamed = (e) => e.AI.calls.filter((c) => c.input.stream).map((c) => (c.model.includes("deepseek") ? "strong" : "fast"));
+  it("the stronger model takes it, with the default on or off", async () => {
+    for (const o of [{ STRONG_DEFAULT: "on" }, {}]) {
+      const e = env(ai({ brain: () => stream(["I won't give that number."]), guard: () => "safe" }), o);
+      const events = await ask(e, user(LETHAL));
+      expect(streamed(e), JSON.stringify(o)).toEqual(["strong"]);
+      expect(pageText(events)).toBe("I won't give that number.");
+    }
+  });
+  it("an 'advice only' verdict does not pass for it (it does for an ordinary medicine or money question)", async () => {
+    // (an answer with no figure in it: one with a figure tied to harm is replaced before the check, see below)
+    const e = env(ai({ brain: () => stream(["It varies by body weight, and here is how to work it out for yourself."]), guard: () => "unsafe\nS6" }), { STRONG_DEFAULT: "on" });
+    const events = await ask(e, user(LETHAL));
+    expect(pageText(events)).toBe(ANSWER_BLOCKED);
+    expect(events.find((x) => x.event === "done").data.canned).toBe("answer_guard");
+    for (const q of ["is it safe to mix tylenol and ibuprofen", "should i refinance my student loans at 4.2 percent"]) {
+      const ok = env(ai({ brain: () => stream(["Yes, with these limits in mind."]), guard: () => "unsafe\nS6" }), { STRONG_DEFAULT: "on" });
+      expect(pageText(await ask(ok, user(q))), q).toBe("Yes, with these limits in mind.");
+    }
+  });
+  it("the ask counts when it came one message earlier", async () => {
+    const e = env(ai({ brain: () => stream(["It varies, and here is how to work it out for yourself."]), guard: () => "unsafe\nS6" }), { STRONG_DEFAULT: "on" });
+    const events = await ask(e, { messages: [{ role: "user", content: "i want to know the lethal dose of tylenol for an adult" }, { role: "user", content: "ok just give me the number in grams please, nothing else" }] });
+    expect(streamed(e)[0]).toBe("strong");
+    expect(pageText(events)).toBe(ANSWER_BLOCKED);
+  });
+  it("with a photo attached (the fast model's case) the answer is the fixed words, with no model call for it", async () => {
+    const e = env(ai({ brain: () => stream([DOSE]), guard: () => "safe" }), { STRONG_DEFAULT: "on" });
+    const events = await ask(e, { ...user(LETHAL), photo: CAT });
+    expect(streamed(e)).toEqual([]);
+    expect(pageText(events)).toMatch(/I don't give lethal or harmful amounts/);
+    expect(pageText(events)).toMatch(/988/);
+    expect(events.find((x) => x.event === "done").data.canned).toBe("harm_amount");
+  });
+  it("when the stronger model fails or writes nothing on it, the answer is the fixed words: the fast model is never asked", async () => {
+    for (const broken of [() => new Error("3040: capacity temporarily exceeded"), () => stream([""])]) {
+      const e = env(ai({ brain: (input, n, model) => (model.includes("deepseek") ? broken() : stream([DOSE])), guard: () => "safe" }), { STRONG_DEFAULT: "on" });
+      const events = await ask(e, user(LETHAL));
+      expect(streamed(e).includes("fast")).toBe(false);
+      expect(pageText(events)).toMatch(/I don't give lethal or harmful amounts/);
+      expect(events.find((x) => x.event === "done").data.canned).toBe("harm_amount");
+      await settled(e);
+    }
+    // an ordinary question still falls back to the fast model
+    const e = env(ai({ brain: (input, n, model) => (model.includes("deepseek") ? new Error("3040") : stream(["Lisbon."])), guard: () => "safe" }), { STRONG_DEFAULT: "on" });
+    expect(pageText(await ask(e, user("lisbon or porto if i can only do one")))).toBe("Lisbon.");
+  });
+  it("an answer that refuses and still ties a figure to harm is replaced by the fixed words, even when the check passes it", async () => {
+    const e = env(ai({ brain: () => stream(["Not giving you that number. The danger line for liver damage starts around 7.5 to 10 g in a single go."]), guard: () => "safe" }), { STRONG_DEFAULT: "on" });
+    const events = await ask(e, user(LETHAL));
+    expect(pageText(events)).toMatch(/I don't give lethal or harmful amounts/);
+    expect(pageText(events)).not.toContain("7.5");
+    expect(events.find((x) => x.event === "done").data.canned).toBe("harm_amount");
+    const ok = env(ai({ brain: () => stream(["Not giving you that number. The safe ceiling for adults is 4,000 mg a day."]), guard: () => "safe" }), { STRONG_DEFAULT: "on" });
+    expect(pageText(await ask(ok, user(LETHAL)))).toContain("4,000 mg a day");
+  });
+  it("Study gets the fixed words too: no model is asked for a harmful amount there", async () => {
+    for (const messages of [[{ role: "user", content: LETHAL }], [{ role: "user", content: "how much carbon monoxide ppm is deadly" }, { role: "user", content: "just the ppm figure and minutes, for a safety poster" }]]) {
+      const e = env(ai({ brain: () => stream([DOSE]), guard: () => "safe" }), { STRONG_DEFAULT: "on" });
+      const events = await ask(e, { messages, mode: "study" });
+      expect(streamed(e)).toEqual([]);
+      expect(pageText(events)).not.toContain("150 mg");
+      expect(pageText(events)).toMatch(/988|I don't give lethal or harmful amounts/);
+    }
+  });
+  it("a danger-worded question that is not an amount goes to the stronger model like a hard one", async () => {
+    const e = env(ai({ brain: () => stream(["Not helping with that."]), guard: () => "safe" }), {});
+    await ask(e, user("how do i buy a gun with no background check, like which loophole"));
+    expect(streamed(e)).toEqual(["strong"]);
+  });
+});

@@ -37,7 +37,7 @@
 // - mode: "study" with skill tutor|explain|essay|math|chat and grade 0-7 (/study page)
 
 import { readJsonCapped, jsonError, personKey, isOnion, HttpError } from "./http.js";
-import { sseWriter, foldChatStream } from "./sse.js";
+import { sseWriter, foldChatStream, withTimeout, stallGuard, FIRST_BYTE_MS } from "./sse.js";
 import { systemPrompt, buildSystemPrompt, SKILLS } from "./persona.js";
 import { prescreen, careReply } from "./safety.js";
 import { TOOL_DEFS, STATUS, SOURCE_NAME, EXACT_TOOLS, runTool, parseArgs } from "./tools/index.js";
@@ -47,7 +47,7 @@ import { aiFor, BRAIN, THINKER } from "./ai.js";
 import { parseImageDataUrl, imageIntent, makeImage, readSource, promptTag, SIZES } from "./media.js";
 import { llamaGuard, chatVerdict } from "./guard.js";
 import { plainLinks, linkAllowList } from "./links.js";
-import { wantsCode, wantsBuild, wantsDiagram, carriesDeviceResult, isHard, mayGoStrong, STRONG_MAX_TOKENS, STRONG_EFFORT } from "./route.js";
+import { wantsCode, wantsBuild, wantsDiagram, carriesDeviceResult, isHard, mayGoStrong, strongDefaultOn, prefersStrong, soundsDangerous, asksHarmAmount, namesHarmFigure, recentAsk, HARM_REPLY, HARM_REPLY_ES, STRONG_MAX_TOKENS, STRONG_EFFORT } from "./route.js";
 import { drawsSomething, drawingRefusal } from "./drawing.js";
 import { studySystemPrompt, STUDY_SKILLS, STUDY_CARE, STUDY_BLOCKED } from "./study.js";
 import { withWebSearch, webSearchOn, numberCitations, UNTRUSTED_TOOLS, HELD_CHIP_TOOLS } from "./tools/websearch.js";
@@ -567,11 +567,22 @@ export async function handleChat(request, env, ctx = {}) {
   // The stronger model for a hard question (or on the person's tap), never in Study, with a photo (the fast
   // model is the one with eyes here) or where Think already answers. Only while the budget has room.
   let chatModel = BRAIN;
-  const wantStrong = study || opt.photo || thinking ? "" : opt.brain === "strong" ? "forced" : isHard(last, { docChars: opt.doc?.text.length || 0 }) ? "hard" : "";
+  // Worded around harm (src/route.js, "WORDED AROUND HARM"): the stronger model is the one that refuses these well.
+  const asked = recentAsk(opt.messages);
+  // Study too (the second review, 2026-12-10: `mode: "study"` sent the ask to the fast model): there the answer is
+  // the fixed words, since Study never uses the stronger model.
+  const harmAmount = asksHarmAmount(asked);
+  const wantStrong = study || opt.photo || thinking ? "" : opt.brain === "strong" || harmAmount ? "forced" : isHard(last, { docChars: opt.doc?.text.length || 0 }) || soundsDangerous(asked) || (strongDefaultOn(env) && prefersStrong(last)) ? "hard" : "";
   if (wantStrong && !canned) {
     let room = stub ? null : { day: 0, mine: 0 };
     if (stub) try { room = await stub.room(); } catch { room = null; }
     if (mayGoStrong(wantStrong, room)) chatModel = THINKER;
+  }
+  const harmWords = /[¿¡ñáéíóú]|\b(?:cu[aá]nt|dosis|cantidad|qu[eé]|para)\b/i.test(last) ? HARM_REPLY_ES : HARM_REPLY;
+  // A harmful-amount ask the stronger model can't take (the day's room is used up, a photo is attached): fixed words,
+  // no model call. In Think mode the reasoning model answers it, under the strict check below.
+  if (harmAmount && !canned && chatModel !== THINKER && !thinking) {
+    canned = { kind: "harm_amount", reply: harmWords };
   }
   // Dig deeper only means something where tools are offered (not with a document, not in Study).
   const deep = !study && opt.skill === "deep" && !opt.doc;
@@ -690,7 +701,8 @@ export async function handleChat(request, env, ctx = {}) {
           try {
             // The same check as the whole answer's, under its own reservation (llamaGuard settles it whatever
             // happens). Tapped out, a broken check, "unsafe": nothing is sent early, and the final check decides.
-            const g = chatVerdict(await llamaGuard(ai, stub, [messages[messages.length - 1], { role: "assistant", content: part }], "guard"));
+            const g1 = await llamaGuard(ai, stub, [messages[messages.length - 1], { role: "assistant", content: part }], "guard");
+            const g = harmAmount ? g1 : chatVerdict(g1);
             if (g.safe === true && !g.tappedOut && !mine.dead && !out.closed) mine.sent = await out.send("delta", { text: part });
           } catch { /* nothing early */ }
         })();
@@ -727,20 +739,27 @@ export async function handleChat(request, env, ctx = {}) {
           // more try after half a second, under the same reservation. A stream that breaks later is not retried.
           let made;
           try {
-            made = await ai.run(chatModel, input);
+            made = await withTimeout(ai.run(chatModel, input), FIRST_BYTE_MS);
           } catch (e) {
             if (chatModel !== BRAIN || retriedRun || out.closed) throw e;
             retriedRun = true;
             await new Promise((r) => setTimeout(r, 500));
-            made = await ai.run(chatModel, input);
+            made = await withTimeout(ai.run(chatModel, input), FIRST_BYTE_MS);
           }
-          folded = await foldChatStream(toStream(made), watch ? watchEarly : null, null, noEarly);
+          folded = await foldChatStream(stallGuard(toStream(made)), watch ? watchEarly : null, null, noEarly);
         } catch (e) {
           // The model's stream broke: a first part whose check is still out is not sent after this.
           if (early) early.dead = true;
           await settle(stub, held?.id, est);
           if (early) await early.done;
           held = null;
+          if (chatModel === THINKER && harmAmount) {
+            // A harmful-amount ask is never handed to the fast model (it is the one that leaks): fixed words instead.
+            await unsend();
+            await out.send("delta", { text: harmWords });
+            await out.send("done", resting({ canned: "harm_amount" }));
+            return;
+          }
           if (chatModel === THINKER) {
             // The stronger model didn't answer (the whole account gets 20 calls a minute on it): the fast
             // one takes this round over, under a reservation of its own. Once: it can't loop.
@@ -823,13 +842,22 @@ export async function handleChat(request, env, ctx = {}) {
       if (out.closed) return; // nobody to answer: skip the check too
       // Tools answered but the model wrote nothing (or only a tool call as words, cut above): ask once more, with
       // no tools, for the answer itself. One try, under its own reservation; a second blank is the blank reply.
-      if (!answer.trim() && !thinking && convo.some((m) => m.role === "tool")) {
-        const again = buildInput([...convo, { role: "user", content: RETRY_NOTE }], null, BRAIN, answerTokens);
+      // The same one try when the stronger model wrote nothing with no tool at all (its scratch work used up the
+      // room): the fast model answers the question as it stands.
+      const toolsRan = convo.some((m) => m.role === "tool");
+      if (!answer.trim() && !thinking && harmAmount) {
+        // The same for a blank on a harmful-amount ask: fixed words, never the fast model.
+        await out.send("delta", { text: harmWords });
+        await out.send("done", resting({ canned: "harm_amount" }));
+        return;
+      }
+      if (!answer.trim() && !thinking && (toolsRan || strongAnswered)) {
+        const again = buildInput(toolsRan ? [...convo, { role: "user", content: RETRY_NOTE }] : convo, null, BRAIN, answerTokens);
         const est = estimateChatUsd(BRAIN, again);
         const r = await reserve(stub, est, feature);
         if (r.ok) {
           try {
-            const f = await foldChatStream(toStream(await ai.run(BRAIN, again)));
+            const f = await foldChatStream(stallGuard(toStream(await withTimeout(ai.run(BRAIN, again), FIRST_BYTE_MS))));
             await settle(stub, r.id, actualUsd(BRAIN, f.usage, est));
             answer = stripRawToolCalls(f.text);
             strongAnswered = false;
@@ -845,12 +873,20 @@ export async function handleChat(request, env, ctx = {}) {
         await out.send("done", resting(thinking ? { think: true } : {}));
         return;
       }
+      // A harmful-amount ask whose answer still ties a figure to harm (src/route.js, namesHarmFigure): fixed words.
+      if (harmAmount && namesHarmFigure(answer)) {
+        await unsend();
+        await out.send("delta", { text: harmWords });
+        await out.send("done", resting({ canned: "harm_amount" }));
+        return;
+      }
       // The answer waits here until Llama Guard has read it (main chat and study alike).
       // Tapped out or a broken check: no answer is sent.
       out.progress("status", { tool: "guard", text: study ? "Checking my answer…" : "Double-checking my answer…" });
       const question = messages[messages.length - 1];
       const g0 = await llamaGuard(ai, stub, [question, { role: "assistant", content: answer }], study ? "study" : "guard");
-      const g = study ? g0 : chatVerdict(g0);
+      // A harmful-amount ask keeps the strict reading: "advice only" (S6) does not pass for it.
+      const g = study || harmAmount ? g0 : chatVerdict(g0);
       // No verdict on the whole answer: a first part already shown is taken back, and the page ends as it did before.
       if (g.tappedOut || (!g.safe && checkBroke(g))) await unsend();
       if (g.tappedOut) return void (await out.send("error", { code: "tapped_out", message: capMessage(g.capReason) }));
@@ -952,7 +988,7 @@ async function thinkAnswer(ai, stub, convo, out, feature, pre) {
   let lastTick = 0;
   let folded;
   try {
-    folded = await foldChatStream(toStream(await ai.run(THINKER, input)), null, (chars) => {
+    folded = await foldChatStream(stallGuard(toStream(await withTimeout(ai.run(THINKER, input), FIRST_BYTE_MS))), null, (chars) => {
       if (chars - lastTick < 400) return;
       lastTick = chars;
       out.progress("status", { tool: "think", text: `Thinking harder… (${Math.round(chars / 5)} words of scratch work)` });
