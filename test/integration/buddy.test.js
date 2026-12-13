@@ -22,7 +22,7 @@ const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
 
 describe("the list of apps", () => {
   it("every app has a name, https addresses and three short first questions; the server has words about each", () => {
-    expect(Object.keys(BUDDY_APPS).sort()).toEqual(["i5", "invoicer", "register", "tools", "vegas", "viralcut"]);
+    expect(Object.keys(BUDDY_APPS).sort()).toEqual(["i5", "invoicer", "maproom", "register", "tools", "vegas", "viralcut"]);
     for (const [id, app] of Object.entries(BUDDY_APPS)) {
       expect(app.name, id).toMatch(/^[A-Z][\w -]{2,24}$/);
       expect(app.origins.length, id).toBeGreaterThan(0);
@@ -51,7 +51,7 @@ describe("GET /buddy: the one page an app may frame", () => {
     const csp = res.headers.get("content-security-policy");
     expect(csp).toBe(buddyCsp({}));
     const d = directives(csp);
-    expect(d["frame-ancestors"]).toBe("https://i5.dominares.org https://vegas.dominares.org https://viral.dominares.org https://simplepos.dominares.org https://invoices.dominares.org https://dominares.org capacitor://localhost");
+    expect(d["frame-ancestors"]).toBe("https://i5.dominares.org https://vegas.dominares.org https://viral.dominares.org https://simplepos.dominares.org https://invoices.dominares.org https://maproom.dominares.org https://dominares.org capacitor://localhost");
     // every other directive is the site's own, word for word
     const site = directives(CSP);
     for (const k of Object.keys(site)) if (k !== "frame-ancestors") expect(d[k], k).toBe(site[k]);

@@ -17,7 +17,7 @@
    "path": "/buddy",
    "file": "public/buddy.html",
    "bytes": 3409,
-   "sha256": "f6fee07582fa5bf3085b01b48cf775f2c5c2a8b8209def5c08f5a52e1a5cf11d"
+   "sha256": "b9c566426ae84646c85bfb0fa2f81d8d9d3c722040f3ab80a50d3add7e20560c"
   },
   {
    "path": "/code",
@@ -130,8 +130,8 @@
   {
    "path": "/js/buddyapps.js",
    "file": "public/js/buddyapps.js",
-   "bytes": 1878,
-   "sha256": "16dec22b7442cbfa72f598650bb78d9d9e8ff45fcaad32373c4b02e10db6b1d0"
+   "bytes": 2061,
+   "sha256": "dc3c0278656d3694bed71b3a8df37020790475bbc6737e8a4d5ee282f438afcd"
   },
   {
    "path": "/js/buildwords.js",
@@ -250,8 +250,8 @@
   {
    "path": "/privacy",
    "file": "public/privacy.html",
-   "bytes": 26170,
-   "sha256": "497accdb531cc75a6e98189ca3869add6d0b692eb64abe05b0dd172f2829c7dc"
+   "bytes": 26190,
+   "sha256": "900c29425c3db0f1881db1b2424eb1be4d8a7d5d47120678d6d602277ce1737b"
   },
   {
    "path": "/private",

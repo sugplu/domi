@@ -23,6 +23,7 @@ const ABOUT = {
   viralcut: "it turns photos or clips into a vertical video in this week's TikTok and Reels formats, free at https://viral.dominares.org/",
   register: "a simple point-of-sale register that runs on a phone, at https://simplepos.dominares.org/",
   invoicer: "an invoicing app for route sales: invoices, returns, store prices and statements, with the data kept on the person's own device",
+  maproom: "a free finder for public maps and plans: pick a state, county and city and it searches public map layers, open data tables and old Sanborn fire insurance maps, at https://maproom.dominares.org/",
   tools: "the Dominares website, home of the Dominares apps and of developer tools you buy once and keep",
 };
 

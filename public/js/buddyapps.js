@@ -31,6 +31,11 @@ export const BUDDY_APPS = {
     origins: ["https://invoices.dominares.org"],
     chips: ["Write a polite late payment note", "What is 2% off $386.40?", "How do I word a return policy?"],
   },
+  maproom: {
+    name: "Map Room",
+    origins: ["https://maproom.dominares.org"],
+    chips: ["What is a parcel map?", "How do I read a zoning map?", "What is a Sanborn map?"],
+  },
   tools: {
     name: "Dominares",
     origins: ["https://dominares.org"],
