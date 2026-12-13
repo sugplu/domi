@@ -23,6 +23,10 @@ export const PLAIN_READ_BYTES = 256 * 1024; // a CSV, text, Markdown or JSON fil
 export const MAX_CONVERTED_CHARS = 200000; // what toMarkdown returns, cut before any cleaning
 export const MAX_SPEAK_CHARS = 1200; // what is spoken
 export const MAX_SPEAK_INPUT = 4800; // what speechText looks at once the code is out: cut BEFORE any regex runs
+export const FIRST_PART_MAX = 260; // speaking early: the first part is the first sentence, at most this long
+export const FIRST_PART_MIN = 40; // ...and at least this long (a "Sure." alone is too short to be worth a call)
+export const REST_PART_MAX = 240; // every later part: whole sentences up to this long (made side by side)
+export const MAX_SPEAK_PARTS = 12; // 1,200 characters can't make more (a part is at least ~100 unless it ends the text)
 export const MAX_IMAGE_PROMPT = 1000; // one prompt or one edit
 /**
  * Added to the prompt the image model gets (never to the words Domi keeps, shows or screens) when the words
@@ -384,6 +388,53 @@ export function speechText(md, max = MAX_SPEAK_CHARS) {
   return t;
 }
 
+/** Where the first sentence-end (". ", "! ", "? ") from index lo up to hi ends (after the mark), or -1. */
+function sentenceEnd(t, lo, hi) {
+  for (let i = Math.max(0, lo); i < Math.min(hi, t.length); i++) {
+    const c = t[i];
+    if ((c === "." || c === "!" || c === "?") && t[i + 1] === " ") return i + 1;
+  }
+  return -1;
+}
+
+/** Where a part that may be at most max long ends: the last sentence end in it (but not before min), else the last
+ *  space (not before min), else max. */
+function partEnd(t, min, max) {
+  if (t.length <= max) return t.length;
+  let end = -1;
+  for (let e = sentenceEnd(t, min - 1, max); e > 0 && e <= max; e = sentenceEnd(t, e, max)) end = e;
+  if (end > 0) return end;
+  const sp = t.lastIndexOf(" ", max);
+  return sp >= min ? sp : max;
+}
+
+/**
+ * Speaking early: the spoken text in parts, so the page can play the first sentence while the others are made side
+ * by side. Part 0 is the first sentence (FIRST_PART_MIN to FIRST_PART_MAX characters, ending at ". ", "! " or "? "),
+ * or, with no sentence end in that range, the text up to the last space before FIRST_PART_MAX. Every later part is
+ * whole sentences up to REST_PART_MAX characters (a longer sentence is cut at a space). A text of FIRST_PART_MAX
+ * characters or less is one part. The parts, joined by one space, are the text, so the reservations for the parts
+ * add up to the reservation for the whole (less the spaces between). Plain string scans, no regex.
+ */
+export function speechParts(text) {
+  const t = String(text || "").trim();
+  if (!t) return [];
+  if (t.length <= FIRST_PART_MAX) return [t];
+  let end = sentenceEnd(t, FIRST_PART_MIN - 1, FIRST_PART_MAX);
+  if (end < 0) {
+    const sp = t.lastIndexOf(" ", FIRST_PART_MAX);
+    end = sp >= FIRST_PART_MIN ? sp : FIRST_PART_MAX;
+  }
+  const parts = [t.slice(0, end).trim()];
+  let rest = t.slice(end).trim();
+  while (rest) {
+    const e = partEnd(rest, Math.floor(REST_PART_MAX / 2), REST_PART_MAX);
+    parts.push(rest.slice(0, e).trim());
+    rest = rest.slice(e).trim();
+  }
+  return parts;
+}
+
 export function pickVoice(env, lang, voice) {
   const l = lang === "es" ? "es" : "en";
   const v = String(voice || "").toLowerCase();
@@ -393,14 +444,28 @@ export function pickVoice(env, lang, voice) {
 }
 
 /**
- * POST /api/speak { text, lang?: "en"|"es", voice? } -> audio/mpeg
+ * POST /api/speak[?part=count|0|1|…] { text, lang?: "en"|"es", voice? } -> audio/mpeg (with a part number,
+ * X-Domi-Parts: how many); ?part=count -> { parts }
  * The rate limit comes first. Then only text that is exactly an answer Domi wrote in the last 2
  * hours (its SHA-256 is on the proofs list) is spoken, so nobody can make Domi's voice say
  * their own words (slurs, scam clips).
  */
 export async function handleSpeak(request, env, ctx = {}) {
+  // Speaking early (optional): /api/speak?part=count answers { parts } (no voice is made, nothing is spent);
+  // ?part=0 speaks the first sentence, ?part=1 and on the parts after it, each with X-Domi-Parts. No part: the
+  // whole text, as before (older pages, the iPhone app). The part is in the address, so the rate limit still comes
+  // before the body is read.
+  const q = new URL(request.url).searchParams;
+  const hasPart = q.has("part");
+  const rawPart = q.get("part");
+  const part = !hasPart ? null : rawPart === "count" ? "count" : /^(0|[1-9][0-9]?)$/.test(rawPart || "") ? Number(rawPart) : -1;
+  if (part === -1 || (typeof part === "number" && part >= MAX_SPEAK_PARTS)) return jsonError(400, "bad_request", "That part doesn't exist.");
+  // Each part number, and the count, has its own bucket under RL_VOICE (same limit): one answer read in parts
+  // takes one of each, so it costs no more of the person's voice turns than the whole did, and no bucket lets
+  // more than the voice limit through. The voice budget (characters and dollars) is shared by all of them.
   if (env.RL_VOICE && !isOnion(request)) {
-    const { success } = await env.RL_VOICE.limit({ key: await limitKey(env, personKey(request)) });
+    const key = await limitKey(env, personKey(request));
+    const { success } = await env.RL_VOICE.limit({ key: !part ? key : `speak-${part}:${key}` });
     if (!success) return jsonError(429, "slow_down", "My voice needs a breather. Try again in a few seconds.", { "retry-after": "10" });
   }
   let body;
@@ -415,8 +480,12 @@ export async function handleSpeak(request, env, ctx = {}) {
   if (!(await provenProof(env, "say", raw))) {
     return jsonError(403, "not_mine", "I only read out answers I wrote for you in the last couple of hours.");
   }
-  const text = speechText(raw);
-  if (!text) return jsonError(400, "bad_request", "Nothing to say.");
+  const whole = speechText(raw);
+  if (!whole) return jsonError(400, "bad_request", "Nothing to say.");
+  const parts = hasPart ? speechParts(whole) : [whole];
+  if (part === "count") return json({ parts: parts.length });
+  if (hasPart && part >= parts.length) return jsonError(400, "bad_request", "That part doesn't exist.");
+  const text = parts[hasPart ? part : 0];
   const ai = aiFor(env);
   if (!ai) return jsonError(503, "no_ai", "My voice isn't plugged in right now.");
   const stub = budgetMeter(env, ctx.now, personKey(request));
@@ -432,7 +501,9 @@ export async function handleSpeak(request, env, ctx = {}) {
     const out = await ai.run(model, { text, speaker, encoding: "mp3" });
     const bytes = await toBytes(out);
     if (!bytes || !bytes.length) throw new Error("empty audio");
-    return new Response(bytes, { headers: { "content-type": "audio/mpeg", "cache-control": "no-store", "x-domi-voice": speaker } });
+    const headers = { "content-type": "audio/mpeg", "cache-control": "no-store", "x-domi-voice": speaker };
+    if (hasPart) headers["x-domi-parts"] = String(parts.length);
+    return new Response(bytes, { headers });
   } catch {
     return jsonError(502, "oops", "My voice cracked. Try again?");
   } finally {

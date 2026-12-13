@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { imageIntent, speechText, parseImageDataUrl, sniffImage, cleanDocText, docKind, pickVoice } from "../../src/media.js";
+import { imageIntent, speechText, parseImageDataUrl, sniffImage, cleanDocText, docKind, pickVoice, speechParts, FIRST_PART_MAX, FIRST_PART_MIN, REST_PART_MAX, MAX_SPEAK_PARTS } from "../../src/media.js";
 import { parseGuard, imageRuleHit } from "../../src/guard.js";
 import { imageUsd, speakUsd, listenUsd } from "../../src/budget.js";
 import { extractJson, cleanQuiz, cleanCards, formatCitations, pageMeta, splitName, gradeLabel } from "../../src/study.js";
@@ -150,5 +150,47 @@ describe("daily brief", () => {
     expect(b.weather).toMatchObject({ place: "San Diego, CA", now: "64°F, Sunny, 0% chance of rain", next: "Tonight: Clear, low 52." });
     expect(b.headlines).toEqual([{ title: "Headline", url: "https://npr.org/a", source: "NPR" }]);
     expect(b.roads).toEqual([{ route: "I-5", app: "I-5 Buddy", incidents: "3 (2 crashes, 1 hazards)", count: 3, crashes: 2, chains: "none reported", url: "https://i5.dominares.org/", ok: true }]);
+  });
+});
+
+describe("speechParts (speaking early)", () => {
+  it("the first part is the first sentence in range; later parts are whole sentences up to 240; joined they are the text", () => {
+    const t = ("Okay. That was too short to stand alone, so this sentence ends the first part. " + "Then the rest of it goes on and on for a while. ".repeat(20)).trim();
+    const parts = speechParts(t);
+    expect(parts[0]).toBe("Okay. That was too short to stand alone, so this sentence ends the first part.");
+    for (const p of parts.slice(1)) {
+      expect(p.length).toBeLessThanOrEqual(REST_PART_MAX);
+      expect(p.endsWith(".")).toBe(true);
+    }
+    expect(parts.join(" ")).toBe(t);
+  });
+  it("short text is one part; empty is none", () => {
+    expect(speechParts("Hi there.")).toEqual(["Hi there."]);
+    expect(speechParts("x".repeat(FIRST_PART_MAX))).toHaveLength(1);
+    expect(speechParts("")).toEqual([]);
+  });
+  it("no sentence end: cut at the last space before the limit; no space at all: at the limit; never more than MAX_SPEAK_PARTS", () => {
+    const words = "word ".repeat(240).trim();
+    const wp = speechParts(words);
+    expect(wp[0].length).toBeLessThanOrEqual(FIRST_PART_MAX);
+    expect(wp[0].length).toBeGreaterThanOrEqual(FIRST_PART_MIN);
+    for (const p of wp.slice(1)) expect(p.length).toBeLessThanOrEqual(REST_PART_MAX);
+    expect(wp.join(" ")).toBe(words);
+    const solid = "x".repeat(1200);
+    const sp = speechParts(solid);
+    expect(sp[0].length).toBe(FIRST_PART_MAX);
+    expect(sp.join("")).toBe(solid);
+    // The worst cases the 1,200-character cut allows stay within the part limit.
+    const shapes = ["a. ".repeat(400), "Hi. " + "x".repeat(1196), "ab. ".repeat(300), "A sentence here. ".repeat(80), "x ".repeat(600), ("y".repeat(119) + ". ").repeat(10)];
+    for (const s of shapes) {
+      const ps = speechParts(s.slice(0, 1200));
+      expect(ps.length, s.slice(0, 12)).toBeLessThanOrEqual(MAX_SPEAK_PARTS);
+      expect(ps.every((p) => p.length > 0)).toBe(true);
+    }
+  });
+  it("is fast on hostile input", () => {
+    const t0 = Date.now();
+    for (let i = 0; i < 2000; i++) { speechParts(".".repeat(1200)); speechParts(". ".repeat(600)); }
+    expect(Date.now() - t0).toBeLessThan(1500);
   });
 });

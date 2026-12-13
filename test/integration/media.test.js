@@ -187,6 +187,84 @@ describe("voice", () => {
     expect(bad.status).toBe(415);
   });
 
+  it("speaking early: ?part=count says how many parts (no voice, no spend); each part is spoken with X-Domi-Parts; the parts cost what the whole does", async () => {
+    const answer = "**Short version:** the I-5 is slow at the Grapevine right now. " + "Chains are required above Lebec and the CHP is escorting trucks in small groups. ".repeat(6);
+    const e = env();
+    await said(e, answer);
+    const c = await worker.fetch(post("/api/speak?part=count", { text: answer }), e, ctx());
+    expect(c.status).toBe(200);
+    const { parts } = await c.json();
+    expect(parts).toBeGreaterThanOrEqual(3);
+    expect(e.AI.calls).toHaveLength(0);
+    const said_ = [];
+    for (let i = 0; i < parts; i++) {
+      const r = await worker.fetch(post(`/api/speak?part=${i}`, { text: answer }), e, ctx());
+      expect(r.status, `part ${i}`).toBe(200);
+      expect(r.headers.get("content-type")).toBe("audio/mpeg");
+      expect(r.headers.get("x-domi-parts")).toBe(String(parts));
+      said_.push(e.AI.calls.at(-1).input.text);
+    }
+    expect(said_[0]).toBe("Short version: the I-5 is slow at the Grapevine right now.");
+    for (const t of said_.slice(1)) {
+      expect(t.length).toBeLessThanOrEqual(240);
+      expect(t.endsWith(".")).toBe(true); // whole sentences
+    }
+    const inParts = (await spent(e)).byFeature.voice;
+    // The same answer spoken whole (no part, as older pages and the iPhone app ask) is the parts joined, and costs
+    // the same less the spaces between the parts, which aren't spoken.
+    const w = env();
+    await said(w, answer);
+    const whole = await worker.fetch(post("/api/speak", { text: answer }), w, ctx());
+    expect(whole.status).toBe(200);
+    expect(whole.headers.get("x-domi-parts")).toBeNull();
+    expect(w.AI.calls[0].input.text).toBe(said_.join(" "));
+    const { speakUsd } = await import("../../src/budget.js");
+    expect(inParts).toBeCloseTo((await spent(w)).byFeature.voice - speakUsd(parts - 1), 10);
+  });
+
+  it("speaking early: a short answer is one part; a part past the last, or any other value, is refused before the voice is paid for", async () => {
+    const e = env();
+    await said(e, "Hey! Ask me anything.");
+    const p0 = await worker.fetch(post("/api/speak?part=0", { text: "Hey! Ask me anything." }), e, ctx());
+    expect(p0.headers.get("x-domi-parts")).toBe("1");
+    expect(e.AI.calls[0].input.text).toBe("Hey! Ask me anything.");
+    expect(await (await worker.fetch(post("/api/speak?part=count", { text: "Hey! Ask me anything." }), e, ctx())).json()).toEqual({ parts: 1 });
+    for (const q of ["?part=1", "?part=2", "?part=11", "?part=12", "?part=99", "?part=100", "?part=-1", "?part=01", "?part=", "?part=x", "?part=1.0", "?part=COUNT"]) {
+      const r = await worker.fetch(post(`/api/speak${q}`, { text: "Hey! Ask me anything." }), e, ctx());
+      expect(r.status, q).toBe(400);
+    }
+    expect(e.AI.calls).toHaveLength(1);
+  });
+
+  it("speaking early: a part, or a count, is still only for an answer Domi wrote, never a piece someone sends", async () => {
+    const answer = "Here is the thing about the Grapevine today, it is slow. " + "More words about the road and the weather and the chains up top. ".repeat(6);
+    const e = env();
+    await said(e, answer);
+    const { speechParts, speechText } = await import("../../src/media.js");
+    const pieces = speechParts(speechText(answer));
+    expect(pieces.length).toBeGreaterThan(2);
+    for (const piece of pieces) {
+      for (const q of ["", "?part=0", "?part=1", "?part=count"]) {
+        const r = await worker.fetch(post(`/api/speak${q}`, { text: piece }), e, ctx());
+        expect(r.status, `${q} ${piece.slice(0, 20)}`).toBe(403);
+      }
+    }
+    expect(e.AI.calls).toHaveLength(0);
+  });
+
+  it("speaking early: each part number has its own bucket, so one answer in parts uses one voice turn", async () => {
+    const answer = "One quick sentence to start things off right here. " + "And then a lot more to say after that, about all kinds of things. ".repeat(6);
+    const e = env({ RL_VOICE: fakeLimiter(1) });
+    await said(e, answer);
+    const { parts } = await (await worker.fetch(post("/api/speak?part=count", { text: answer }), e, ctx())).json();
+    expect(parts).toBeGreaterThan(2);
+    for (let i = 0; i < parts; i++) expect((await worker.fetch(post(`/api/speak?part=${i}`, { text: answer }), e, ctx())).status, `part ${i}`).toBe(200);
+    // A second reading is a second turn: refused in every bucket, and the whole too (it shares part 0's).
+    expect((await worker.fetch(post("/api/speak?part=count", { text: answer }), e, ctx())).status).toBe(429);
+    for (let i = 0; i < parts; i++) expect((await worker.fetch(post(`/api/speak?part=${i}`, { text: answer }), e, ctx())).status, `again ${i}`).toBe(429);
+    expect((await worker.fetch(post("/api/speak", { text: answer }), e, ctx())).status).toBe(429);
+  });
+
   it("voice is rate limited per IP", async () => {
     const e = env({ RL_VOICE: fakeLimiter(1) });
     await said(e, "one");

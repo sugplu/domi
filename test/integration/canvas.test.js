@@ -97,7 +97,8 @@ describe("GET /frame/canvas: the sealed box", () => {
     // The policy the site had before the canvas, written out: this test fails if anybody changes it.
     expect(CSP).toBe("default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
     expect(SECURITY_HEADERS["x-frame-options"]).toBe("DENY");
-    const pages = readdirSync(PUBLIC).filter((f) => f.endsWith(".html")).map((f) => (f === "index.html" ? "/" : `/${f.slice(0, -5)}`));
+    // (but /buddy, the one page a Dominares app may frame: test/integration/buddy.test.js)
+    const pages = readdirSync(PUBLIC).filter((f) => f.endsWith(".html") && f !== "buddy.html").map((f) => (f === "index.html" ? "/" : `/${f.slice(0, -5)}`));
     for (const path of [...pages, "/js/app.js", "/js/canvas.js", "/css/domi.css", "/health", "/api/budget", "/no-such-page", "/frame", "/frame/", "/frame/canvas/", "/frame/canvas.html", "/frame/other", "/FRAME/CANVAS"]) {
       const res = await get(path, { headers: { accept: "text/html" } });
       expect(res.headers.get("content-security-policy"), path).toBe(CSP);

@@ -1,7 +1,7 @@
 // Domi: Dominares' own AI. One Worker: static UI (public/) + API.
 // Never logs conversation text. Observability is off in wrangler.jsonc.
 
-import { withSecurityHeaders, json, jsonError, sameOrigin, personKey, clientIp, isOnion } from "./http.js";
+import { withSecurityHeaders, json, jsonError, sameOrigin, personKey, clientIp, isOnion, isHtml } from "./http.js";
 import { wideKey, ONION_POOL } from "./ip.js";
 import { handleChat, canvasRuns } from "./chat.js";
 import { budgetOpen, limitKey } from "./budget.js";
@@ -15,6 +15,7 @@ import { questionRedirect } from "./question.js";
 import { FRAME_PATH, frameResponse } from "./canvas.js";
 import { SECURITY_TXT_PATH, securityTxtResponse } from "./securitytxt.js";
 import { admitOnion, onionAddress, withOnionLocation } from "./onion.js";
+import { BUDDY_PATH, buddyResponse } from "./buddy.js";
 
 export { Budget } from "./budget.js";
 
@@ -118,6 +119,9 @@ export default {
     } catch {
       res = jsonError(500, "oops", "Something broke on my end. Try again in a moment.");
     }
-    return withOnionLocation(withSecurityHeaders(res), request, env);
+    let out = withSecurityHeaders(res);
+    // Domi Buddy's page is the one page a Dominares app may put in a frame (src/buddy.js): its own frame rule.
+    if ((request.method === "GET" || request.method === "HEAD") && new URL(request.url).pathname === BUDDY_PATH && isHtml(out)) out = buddyResponse(out, env);
+    return withOnionLocation(out, request, env);
   },
 };

@@ -31,7 +31,9 @@ function pages(dir = "") {
     return [{ path: name === "index" ? "/" : `/${name.replace(/\/index$/, "")}`, file: `${dir}${e.name}` }];
   });
 }
-const PAGES = pages();
+// Domi Buddy's page (/buddy) is the one page with rules of its own: who may frame it, its own small stylesheet,
+// no footer. test/integration/buddy.test.js holds it to those; every other page is held to the rules here.
+const PAGES = pages().filter((p) => p.path !== "/buddy");
 const MISSING = ["/no-such-page", "/study/extra", "/.env", "/wp-login.php", "/api", "/icons/"];
 
 describe("every HTML response carries Cache-Control: no-transform", () => {

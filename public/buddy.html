@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Domi Buddy · Domi inside the Dominares apps</title>
+<meta name="description" content="Domi Buddy is Domi, the Dominares AI, in a small panel inside the Dominares apps. Words only, no account.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://domi.dominares.org/">
+<meta name="theme-color" content="#05070a">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/buddy.css?v=1" integrity="sha384-06Od0bYwMuxqi8gWZxY4J87nm2nkvwjX5meLu+kRIGivomf7ZYU14vBWHLtfATNm">
+<script type="module" src="/js/buddy.js?v=1" integrity="sha384-Y1zMcLse39sORgFkAC+/uMi/mAA1rAeinnlr2m9ErAHa397gzV2CY6X5MbSK4N/X"></script>
+<!-- integrity: written by scripts/integrity.mjs -->
+<link rel="modulepreload" href="/js/markdown.js" integrity="sha384-lnoloZ1UPcKqyIzGvl2s0mkD+CVFg+eXBSZLwxx9IddFo4RWgUNLuBltPtgcMHVb">
+<link rel="modulepreload" href="/js/ui.js" integrity="sha384-4Sj6Hiwk1W1Z2or4VYpipDiBvLlnDpJwQIiQVntPh5FH8N4KiJ2wRlQBWDWNVU56">
+<link rel="modulepreload" href="/js/sendkey.js" integrity="sha384-NMfSXPd4M4Xo3mr2vEUDMDOli6l4kQ0xbdyC5iJ2k1vKtFSG0FnJpOcb9hJf1XBI">
+<link rel="modulepreload" href="/js/buddyapps.js" integrity="sha384-FQDndgW9rSCjt8gyLvaJdtUdKc7pWy7asyPe6U+GChaBsTfUGZaoBRIRknrQBKQL">
+</head>
+<body class="empty">
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="dmark" viewBox="0 0 113 100"><g transform="translate(24.93 0) skewX(-14)" fill="currentColor"><path d="M0 0H20V80H60V100H0Z"/><path d="M28 0H64L88 24V76L68 96V20H28Z"/><path d="M35 41H53V59H35Z"/></g></symbol>
+</svg>
+
+<header class="top">
+  <span class="mark" aria-hidden="true"><svg viewBox="0 0 113 100"><use href="#dmark"/></svg></span>
+  <div class="names">
+    <b>Domi Buddy</b>
+    <small id="where">The Dominares AI</small>
+  </div>
+  <button class="ghost" id="fresh" type="button" hidden>New chat</button>
+</header>
+
+<main class="thread" id="thread" aria-live="polite" aria-label="Conversation">
+  <section class="hello" id="hello">
+    <div class="orb" aria-hidden="true"><svg viewBox="0 0 113 100"><use href="#dmark"/></svg></div>
+    <h1 id="hi">Ask me anything.</h1>
+    <p>Live roads, weather and news, quick maths, a second opinion. Words only in here.</p>
+    <div class="chips" id="chips"></div>
+  </section>
+</main>
+
+<footer class="dock">
+  <form class="ask" id="ask" action="/" method="get" role="search">
+    <label for="q" class="sr">Ask Domi</label>
+    <textarea id="q" rows="1" maxlength="2000" placeholder="Ask Domi" autocomplete="off" enterkeyhint="send"></textarea>
+    <button class="send" id="send" type="submit" aria-label="Send">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </form>
+  <p class="note">Domi can be wrong. <a href="/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="/" target="_blank" rel="noopener" id="full">Open the full Domi</a></p>
+  <noscript><p class="note">Domi Buddy needs JavaScript to chat.</p></noscript>
+</footer>
+</body>
+</html>

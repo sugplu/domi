@@ -2,6 +2,7 @@
 
 import { WEB_SEARCH_RULE, WEB_SEARCH_MATERIAL, WEB_SEARCH_PICTURE } from "./tools/websearch.js";
 import { unfence } from "./fence.js";
+import { buddyNote } from "./buddy.js";
 
 export const FAMILY = `Dominares makes (state ONLY these facts). Bring one up ONLY when the user asks about Dominares, about you, or for exactly what that product does (a drive on I-5, a front desk for their business). Never slip one into an unrelated answer, a joke, a roast or a sign-off:
 - Lina (https://linasystems.org/): the AI front desk for businesses. It answers your website chat and your phone, 24/7.
@@ -122,7 +123,7 @@ export function notesBlock(notes) {
   ].filter(Boolean).join("\n");
 }
 
-export function systemPrompt({ straight = false, now = new Date(), timezone = "America/Los_Angeles", skill = "", doc = null, photo = false, care = false, notes = null, web = false } = {}) {
+export function systemPrompt({ app = "", straight = false, now = new Date(), timezone = "America/Los_Angeles", skill = "", doc = null, photo = false, care = false, notes = null, web = false } = {}) {
   return [
     VOICE,
     straight ? STRAIGHT : "",
@@ -138,8 +139,10 @@ export function systemPrompt({ straight = false, now = new Date(), timezone = "A
       : "Your knowledge has a cutoff, so for anything current (news, weather, roads, prices, sports, 'today', 'latest', 'right now') call a tool first. For a fact you are not sure of, or anything that may have changed since your cutoff, call look_up before answering. For stable facts you know well, just answer. Use calculate for any arithmetic beyond the trivial.",
     houseRules({ web }),
     FAMILY,
+    // Domi Buddy: fixed text about the app the panel is open in (src/buddy.js), and no Canvas there (words only).
+    buddyNote(app),
     FORMAT,
-    CANVAS,
+    buddyNote(app) ? "" : CANVAS,
   ].filter(Boolean).join("\n\n");
 }
 

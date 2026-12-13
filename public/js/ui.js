@@ -303,9 +303,11 @@ export function looksSpanish(text) {
 let player = null;
 let playerUrl = null;
 let playingBtn = null;
+let speaking = null; // the reading under way: { ctrl: AbortController, done: () => void }
 
 export function stopSpeaking() {
-  if (player) { player.pause(); player.onended = null; }
+  if (speaking) { const s = speaking; speaking = null; s.ctrl.abort(); s.done(); }
+  if (player) { player.pause(); player.onended = null; player.onerror = null; }
   if (playerUrl) URL.revokeObjectURL(playerUrl);
   player = null;
   playerUrl = null;
@@ -313,32 +315,104 @@ export function stopSpeaking() {
   playingBtn = null;
 }
 
-/** Speaks text with /api/speak. Resolves when playback ends (or fails). */
+/** POSTs the answer to /api/speak?part=…; throws with Domi's words (and the status) on a refusal. */
+async function speakAsk(text, lang, part, signal) {
+  const res = await fetch(`/api/speak?part=${part}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ text, lang }),
+    signal,
+  });
+  if (!res.ok) {
+    const j = await res.json().catch(() => ({}));
+    const err = new Error(j.error?.message || "My voice isn't working right now.");
+    err.status = res.status;
+    throw err;
+  }
+  return res;
+}
+
+/** One part of the spoken answer: { blob, parts }. */
+async function speakPart(text, lang, part, signal) {
+  const res = await speakAsk(text, lang, part, signal);
+  return { blob: await res.blob(), parts: Number(res.headers.get("x-domi-parts")) || 1 };
+}
+
+/** How many parts the answer is spoken in (no voice is made for this). */
+async function speakCount(text, lang, signal) {
+  const n = Number((await (await speakAsk(text, lang, "count", signal)).json()).parts);
+  return Number.isInteger(n) && n > 0 && n <= 12 ? n : 1;
+}
+
+/** Plays one clip on the reading's own audio element; resolves when it ends, fails, or the reading is stopped. */
+function play(blob, me) {
+  return new Promise((resolve) => {
+    if (speaking !== me) return resolve();
+    const old = playerUrl;
+    playerUrl = URL.createObjectURL(blob);
+    const p = me.audio;
+    player = p;
+    const end = () => { p.onended = null; p.onerror = null; resolve(); };
+    p.onended = end;
+    p.onerror = end;
+    me.done = (() => { const prev = me.done; return () => { prev(); end(); }; })();
+    p.src = playerUrl;
+    if (old) URL.revokeObjectURL(old);
+    p.play().catch(end);
+  });
+}
+
+/**
+ * Speaks text with /api/speak, first sentence early: the page asks how many parts there are and for the first
+ * sentence at once, then for every later part at once (the server makes them side by side), and plays them in
+ * order as each is ready. Resolves only when the last part has ended, or on Stop (the voice loop listens again when
+ * this resolves, so it must not resolve while Domi is still talking). A refused later part (429: the day's voice
+ * share used up mid-answer, a breather) shows Domi's reason in a toast and ends the reading there; any other
+ * failure of a later part ends it quietly.
+ */
 export async function speak(text, { btn = null, lang } = {}) {
   stopSpeaking();
+  // One audio element for the whole reading, made now (inside the tap): Safari lets an element the person started
+  // play again later, but may refuse a new one started long after the tap, which would leave only the first sentence.
+  const me = { ctrl: new AbortController(), done: () => {}, audio: new Audio() };
+  speaking = me;
+  const language = lang || (looksSpanish(text) ? "es" : "en");
+  const sig = me.ctrl.signal;
   if (btn) { playingBtn = btn; btn.classList.add("on"); btn.querySelector("span").textContent = "Loading…"; }
   try {
-    const res = await fetch("/api/speak", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text, lang: lang || (looksSpanish(text) ? "es" : "en") }),
-    });
-    if (!res.ok) {
-      const j = await res.json().catch(() => ({}));
-      throw new Error(j.error?.message || "My voice isn't working right now.");
+    // The later parts, asked for as soon as the count is known (or, if the count fails, once the first part says).
+    let later = null;
+    const askLater = (n) => {
+      if (later || speaking !== me) return;
+      later = [];
+      for (let i = 1; i < n; i++) later.push(speakPart(text, language, i, sig).catch((e) => ({ error: e })));
+    };
+    speakCount(text, language, sig).then(askLater, () => {});
+    let first;
+    try {
+      first = await speakPart(text, language, 0, sig);
+    } catch (e) {
+      if (speaking !== me) return; // stopped while loading
+      throw e;
     }
-    const blob = await res.blob();
-    playerUrl = URL.createObjectURL(blob);
-    player = new Audio(playerUrl);
+    if (speaking !== me) return;
+    askLater(first.parts);
     if (btn) btn.querySelector("span").textContent = "Stop";
-    const me = player;
-    await new Promise((resolve) => {
-      me.onended = resolve;
-      me.onerror = resolve;
-      me.play().catch(resolve);
-    });
+    await play(first.blob, me);
+    for (const next of later || []) {
+      if (speaking !== me) return;
+      const got = await next;
+      if (speaking !== me) return;
+      if (got.error) { if (got.error.status === 429) toast(got.error.message); return; }
+      await play(got.blob, me);
+    }
   } finally {
-    if (btn && playingBtn === btn) stopSpeaking();
+    if (speaking === me) {
+      speaking = null;
+      me.ctrl.abort(); // a later part still loading after a failure is not needed
+      if (btn && playingBtn === btn) stopSpeaking();
+      else { if (playerUrl) URL.revokeObjectURL(playerUrl); player = null; playerUrl = null; }
+    }
   }
 }
 

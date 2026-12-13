@@ -14,10 +14,22 @@
    "sha256": "54b703147441431a0a731571d2bfded0a5fb6f04b46c9b95af1e6db296547b52"
   },
   {
+   "path": "/buddy",
+   "file": "public/buddy.html",
+   "bytes": 3409,
+   "sha256": "f6fee07582fa5bf3085b01b48cf775f2c5c2a8b8209def5c08f5a52e1a5cf11d"
+  },
+  {
    "path": "/code",
    "file": "public/code.html",
    "bytes": 3782,
    "sha256": "77e9a0bbae60159bc4b4977735fa348e2116c5c0f59518672d4580cd375fa512"
+  },
+  {
+   "path": "/css/buddy.css",
+   "file": "public/css/buddy.css",
+   "bytes": 6958,
+   "sha256": "de229c689702fa3e907ae90e6301c4130684f038c0fc1c703b4442bb6f02e48c"
   },
   {
    "path": "/css/domi.css",
@@ -101,13 +113,25 @@
    "path": "/",
    "file": "public/index.html",
    "bytes": 13940,
-   "sha256": "2673929628e64aa0db5978fab3ecfa5f941beddd781d8d0b7ba4d1229c746297"
+   "sha256": "93158330883cdde21eaeb7b7dd8663537ddc0cbb43f491154b79aeb8928c0d68"
   },
   {
    "path": "/js/app.js",
    "file": "public/js/app.js",
    "bytes": 58984,
    "sha256": "179ff349eb5d84934d41bd95a52835cb7b2cb97562382e6080c3ef277690080b"
+  },
+  {
+   "path": "/js/buddy.js",
+   "file": "public/js/buddy.js",
+   "bytes": 6425,
+   "sha256": "2e9a187462df8029be723b4a3c31d6b607d4b2b83a54e5e761c36cb8e10119b3"
+  },
+  {
+   "path": "/js/buddyapps.js",
+   "file": "public/js/buddyapps.js",
+   "bytes": 1878,
+   "sha256": "16dec22b7442cbfa72f598650bb78d9d9e8ff45fcaad32373c4b02e10db6b1d0"
   },
   {
    "path": "/js/buildwords.js",
@@ -208,8 +232,8 @@
   {
    "path": "/js/ui.js",
    "file": "public/js/ui.js",
-   "bytes": 36994,
-   "sha256": "962f00f8a9fb33c291a9258016aadb9916e38b370faff3e8c037d7cdf9f19236"
+   "bytes": 40409,
+   "sha256": "aeed45b7d7468d3df039af175cf70c177be70464172a91fe91920c2f9ae6efa7"
   },
   {
    "path": "/manifest.webmanifest",
@@ -226,14 +250,14 @@
   {
    "path": "/privacy",
    "file": "public/privacy.html",
-   "bytes": 25529,
-   "sha256": "06802b2dc200830aa1022e48f78a166a04287a3de3cde78878ffb8d6d62340a2"
+   "bytes": 26170,
+   "sha256": "497accdb531cc75a6e98189ca3869add6d0b692eb64abe05b0dd172f2829c7dc"
   },
   {
    "path": "/private",
    "file": "public/private.html",
    "bytes": 9290,
-   "sha256": "8a96ff62c7e746ace5dd447d7cb64ac106afc52fcb1e615733398ec4f72b203a"
+   "sha256": "1be06940992cfe7cfd54bc1d6e7dfc024308892381a5eb604089cd08ce9a1af5"
   },
   {
    "path": "/robots.txt",
@@ -251,7 +275,7 @@
    "path": "/study",
    "file": "public/study.html",
    "bytes": 11364,
-   "sha256": "e6d889ad0d8d4a62518f9dd7b229ba553c1a5d0ad30f351651d42cddffb4ce99"
+   "sha256": "ce0dcb7f19dd8ca38748717ec1764f9130bf1be3a8844f8a69df215aac50e381"
   },
   {
    "path": "/terms",

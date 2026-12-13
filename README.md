@@ -265,6 +265,18 @@ promise /privacy and /anonymous make.
     line everything from the first to the last (a page whose own text holds a bare fence line can't end the block
     early; words between two blocks are not read either), one "(code skipped)" said in its place, before the text
     is cut to what is spoken (`withoutCode` in `src/media.js`).
+  - **speaking early**: Listen and voice mode start talking after the first sentence is made, not the whole
+    answer (Aura-2 took 26-29 s for a 650-character answer on preview, about 8 s for its first sentence). The page
+    asks `/api/speak?part=count` (`{parts}`; proof check only, no voice made, nothing spent) and `?part=0` (the
+    first sentence, 40 to 260 characters) at once, then every later part at once (`?part=1` …, whole sentences up
+    to 240 characters each, at most 12 parts), so the server makes them side by side and they are ready before the
+    first sentence has been said; each part answers with `X-Domi-Parts`. The page always sends the whole answer,
+    and the server does the split after its proof check and the 1,200-character cut (`speechParts` in
+    `src/media.js`), so the parts together cost what the whole did (less the spaces between them). Each part number
+    and the count have their own `RL_VOICE` bucket (`speak-<n>:`; part 0 shares the whole's), so one answer read in
+    parts is still one voice turn. One audio element plays every part (Safari). Stop cancels what is still loading;
+    a 429 on a later part (the day's voice share used up mid-answer) shows Domi's reason, any other failure ends the
+    reading quietly. A request with no `part` (older pages, the iPhone app) is spoken whole, as before.
   - a mic button that types what you say (Whisper large v3 turbo)
   - **voice mode**: hands-free. Listen, answer, speak, repeat; it stops listening after about 1.3 s of quiet.
 - Extras (the owner's "come up with more"):
@@ -389,13 +401,38 @@ promise /privacy and /anonymous make.
   - **Cite it**: MLA 9, APA 7 and Chicago, built from the page's own metadata with no AI (or from Wikipedia).
   - **Study timer**: 25/5, runs only in the browser.
 
+## Domi Buddy (Domi inside the other Dominares apps)
+
+A round D button in each Dominares app opens Domi in a small panel. Three parts:
+
+- **The page `/buddy`** (`public/buddy.html`, `public/js/buddy.js`, `public/css/buddy.css`): a plain chat, words in and
+  words out, through `/api/chat`. It is the ONE page another site may put in a frame, and only the apps listed in
+  `public/js/buddyapps.js` may: `src/buddy.js` gives it its own `frame-ancestors` (the listed https addresses, plus
+  `capacitor://localhost` for the iPhone apps) and takes `X-Frame-Options` off; every other response keeps
+  `frame-ancestors 'none'` and `DENY`. The microphone is off there too.
+- **`app` on `/api/chat`**: the panel sends its app's id. Only an id on the list counts (`buddyAppId`); for one,
+  `readOptions` drops everything but the words (no photo, document, picture, build, skill, notes, area, Think or
+  brain, whatever the request holds), `systemPrompt` adds fixed words about that app (`buddyNote`: where Domi is
+  open, words only, short answers; for the road apps, two or three sentences) and leaves Canvas out, and a picture or
+  a mini app asked for there gets the fixed words `BUDDY_FULL` with no model call. Every safety step of an ordinary
+  chat runs unchanged. The API still refuses other sites: the panel calls it from Domi's own address.
+- **The kit** (`buddy-kit/domi-buddy.js`, `domi-buddy.css`; not served by Domi): the button and the panel. Each app
+  serves its own copy (no third-party script), adds `frame-src https://domi.dominares.org` to its policy, and
+  nothing of Domi's is asked for until the first tap. The frame is sandboxed (it can't move the app's page) and gets
+  no camera, microphone or location.
+
+To add an app: one entry in `public/js/buddyapps.js` (name, address, three first questions), one line in `ABOUT` in
+`src/buddy.js` (true facts only), `node scripts/integrity.mjs`, the list in `test/integration/buddy.test.js`, and the
+two kit files in the app. A local try: `npm run dev:mock -- --var BUDDY_DEV_ORIGINS:http://localhost:8793` and
+`data-domi="http://localhost:8790"` on the app's script tag (never in what ships).
+
 ## API
 
 | Route | What |
 |---|---|
 | `POST /api/chat` | SSE: `status`, `sources` (a web search's chips come only with the answer, once it passed its check), `delta` (checked answer text, appended by the page: the whole answer in one piece, or a plain answer's first part and then its rest, see EARLY_FIRST), `image`, `retract` (replaces everything shown: a refusal in place of an answer that failed its check, or no text when a first part is taken back), `by`, `done` (`build: true` on a build; `cleanRoom: true` on a build answered from the clean room while CANVAS_RUN is on: the only mark that gives an answer an Open or a Run; `canvas: "resting"` on every chat answer while it is off; `canned: "build_material"` for a build asked with attached material; `outside: true` when outside text was in front of the model), `error`. Body: `messages` (a question that carried attached material has `outside: true`: web search stays off while the chat holds one), `straight`, `think`, `photo` (data URL), `photoPrompt` (the `prompt` that came with Domi's picture, to edit it), `doc` {name,text}, `make:"image"`, `size`, `skill` (roast, caption, trip, error, deep, build: a build keeps the newest message and nothing else of the body), `notes` {about,how}, `outside:true` (the question carries a result from the device: never built; so is one whose words carry the device marker), `link:true` (the words weren't typed: the answer's links are checked), `area:true` (the person tapped Use my rough area), `mode:"study"` + `skill` (tutor, explain, essay, math) + `grade` 0-7 + `reveal` |
 | `POST /api/image` | `{prompt, size?, photo?, photoPrompt?}` → `{image, width, height, edited, prompt}`. To edit, `photo` must be a picture Domi made in the last 2 hours, sent with `photoPrompt` = the `prompt` that came back with it (else 422) |
-| `POST /api/speak` | `{text, lang?, voice?}` → `audio/mpeg`. `text` must be exactly an answer Domi sent in the last 2 hours (else 403 `not_mine`) |
+| `POST /api/speak[?part=count\|0\|1\|…]` | `{text, lang?, voice?}` → `audio/mpeg` (with a part number: header `X-Domi-Parts`; a part past the last is 400); `?part=count` → `{parts}`. `text` must be exactly an answer Domi sent in the last 2 hours (else 403 `not_mine`) |
 | `POST /api/listen` | raw audio body (`audio/webm`, `mp4`, `ogg`, `wav`, `mpeg`) → `{text, language}` |
 | `POST /api/read` | multipart `file` → `{name, text, chars, truncated}`. Needs a Content-Length (411 without one) |
 | `POST /api/study` | `{kind:"quiz"|"flashcards", topic?, notes?, photo?, doc?, count?, grade?}` → JSON set |
@@ -425,7 +462,7 @@ Prices from the Workers AI pricing page (2026-12-02). Workers AI bills neurons a
 | Answer check (Llama Guard 3 on every final answer) | $0.484 / M in | about $0.0001-0.0003 an answer |
 | Read a photo (Gemma 4 vision) | tokens | about $0.0003 extra |
 | Read a document (toMarkdown) | free for PDF and office files | counted as $0.0002 |
-| Speak (Aura-2, en/es) | **$0.03 per 1,000 characters** | a 140-character line = $0.004; 4-10 s |
+| Speak (Aura-2, en/es) | **$0.03 per 1,000 characters** | a 140-character line = $0.004; 4-10 s for a whole answer; spoken early, the first sentence arrives on its own (same price) |
 | Listen (Whisper v3 turbo) | $0.0005 per minute | 1 s for a short clip |
 | Quiz/flashcards (Gemma + 2 Llama Guard) | tokens | about $0.001-0.002 a set |
 
@@ -490,7 +527,7 @@ is taken from Cloudflare's model page; one real question (about a fifth of a cen
 - Estimates over-cover: tokens = UTF-8 bytes / 2 (so CJK and emoji can't hide), a picture = 1,500 tokens, Think
   mode is settled at no less than its scratch work + answer, and the tool loop stops when the visitor leaves.
 - Rate limits (Workers Rate Limiting) per IPv4 address or IPv6 /64: chat (also study, read, cite) 10/min, images
-  3/min, voice 6/min; `/api/budget` and `/api/brief` have their own 10/min buckets. A whole IPv6 /48 gets 60/min
+  3/min, voice 6/min (each later part of an answer spoken early, and its count, has its own 6/min bucket); `/api/budget` and `/api/brief` have their own 10/min buckets. A whole IPv6 /48 gets 60/min
   across every API route (`RL_WIDE`).
 - CPU: `limits.cpu_ms` 2000 (normal requests use a few ms; the model calls are waiting, not CPU). Wrangler's schema
   says limits are for the Standard usage model (Workers Paid, which Think mode needs anyway).

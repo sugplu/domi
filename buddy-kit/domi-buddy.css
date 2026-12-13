@@ -1,0 +1,35 @@
+/* Domi Buddy: the round D button and the panel it opens (domi-buddy.js). Every rule starts with .domi-buddy, so
+   nothing of the app around it changes. No inline styles are used (it works under style-src 'self'). */
+.domi-buddy{position:fixed;z-index:2147483000;right:0;bottom:0;width:0;height:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.domi-buddy-off,.domi-buddy [hidden]{display:none !important}
+
+.domi-buddy-btn{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:56px;height:56px;margin:0;padding:0;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#04140d;background:linear-gradient(140deg,#2FD394,#00B070);box-shadow:0 8px 24px rgba(0,0,0,.38),0 0 0 1px rgba(255,255,255,.14) inset,0 0 22px rgba(47,211,148,.45);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .15s ease,box-shadow .15s ease}
+.domi-buddy-btn svg{width:26px;height:23px;display:block}
+.domi-buddy-btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.2) inset,0 0 30px rgba(47,211,148,.6)}
+.domi-buddy-btn:active{transform:scale(.95)}
+.domi-buddy-btn:focus-visible,.domi-buddy-close:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.domi-buddy-nobtn .domi-buddy-btn{display:none}
+.domi-buddy-left .domi-buddy-btn{right:auto;left:calc(16px + env(safe-area-inset-left,0px))}
+.domi-buddy-lift1 .domi-buddy-btn{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+.domi-buddy-lift2 .domi-buddy-btn{bottom:calc(144px + env(safe-area-inset-bottom,0px))}
+
+.domi-buddy-panel{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));width:384px;height:min(620px,calc(100vh - 108px));height:min(620px,calc(100dvh - 108px));overflow:hidden;border-radius:22px;background:#05070a;border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 80px rgba(0,0,0,.55);animation:domi-buddy-in .18s ease-out}
+.domi-buddy-left .domi-buddy-panel{right:auto;left:calc(16px + env(safe-area-inset-left,0px))}
+.domi-buddy-lift1 .domi-buddy-panel{bottom:calc(148px + env(safe-area-inset-bottom,0px));height:min(620px,calc(100vh - 172px));height:min(620px,calc(100dvh - 172px))}
+.domi-buddy-lift2 .domi-buddy-panel{bottom:calc(212px + env(safe-area-inset-bottom,0px));height:min(620px,calc(100vh - 236px));height:min(620px,calc(100dvh - 236px))}
+.domi-buddy-frame{display:block;width:100%;height:100%;border:0;background:#05070a;color-scheme:dark}
+.domi-buddy-close{position:absolute;top:9px;right:10px;width:40px;height:40px;margin:0;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(20,26,32,.92);color:#f2f5f7;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.domi-buddy-close svg{width:18px;height:18px;display:block}
+.domi-buddy-close:hover{border-color:rgba(47,211,148,.6)}
+@keyframes domi-buddy-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* A phone: the panel is a sheet over the whole screen below the status bar, and the button waits behind it. */
+@media (max-width:640px){
+  .domi-buddy .domi-buddy-panel{left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 8px);bottom:0;width:auto;height:auto;border-radius:22px 22px 0 0;border-bottom:0}
+  .domi-buddy-open .domi-buddy-btn{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .domi-buddy-panel{animation:none}
+  .domi-buddy-btn{transition:none}
+}
+@media print{.domi-buddy{display:none !important}}
