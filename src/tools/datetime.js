@@ -25,6 +25,20 @@ export function resolveZone(z, fallback = "America/Los_Angeles") {
   }
 }
 
+/**
+ * The name a place is compared by (`shown`, `missed`): the zone's canonical name as the runtime's Intl gives it, so every
+ * spelling and alias of one zone is one place ("Buenos Aires" is America/Argentina/Buenos_Aires, the same zone as
+ * America/Buenos_Aires; "Mumbai" and Asia/Calcutta, "Seattle" and US/Pacific, "Sydney" and australia/sydney). Two zones
+ * that only keep the same time now stay two places. Only for comparing: the answer's text shows the zone as it was.
+ */
+export function zoneKey(zone) {
+  try {
+    return new Intl.DateTimeFormat("en-US", { timeZone: zone }).resolvedOptions().timeZone || zone;
+  } catch {
+    return zone;
+  }
+}
+
 export function formatIn(zone, now = new Date()) {
   return new Intl.DateTimeFormat("en-US", {
     timeZone: zone, weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
@@ -33,13 +47,27 @@ export function formatIn(zone, now = new Date()) {
 
 export async function dateTime({ timezone = "" } = {}, ctx = {}) {
   const fallback = ctx.timezone || "America/Los_Angeles";
-  const zones = String(timezone || "").split(/\s*(?:,|\band\b)\s*/).filter(Boolean).slice(0, 4);
+  const asked = String(timezone || "").split(/\s*(?:,|\band\b)\s*/).filter(Boolean);
+  const zones = asked.slice(0, 4);
   if (!zones.length) zones.push("");
   const now = ctx.now || new Date();
   const out = [];
+  const shown = [];
   for (const z of zones) {
     const zone = resolveZone(z, fallback);
+    if (zone) shown.push(zoneKey(zone));
     out.push(zone ? `${z || "User's local time"} (${zone}): ${formatIn(zone, now)}` : `"${z}": unknown time zone (ask for a city or an IANA zone like Europe/Paris)`);
   }
-  return { text: out.join("\n"), sources: [] };
+  // `shown` and `missed` name each place by its zone's canonical name (zoneKey), so a later call that names the same
+  // zone another way shows that place. `missed`: the places asked for that got no time here, by their zone (by their
+  // name when the clock doesn't know it): one the clock didn't know, or one past the first four (it reads no more) whose
+  // zone none of the four shows. A time for such a place comes from the model's memory, so exact only when there is
+  // none (src/chat.js: the answer is not "worked out exactly" unless a later clock call shows that place). Places past
+  // the first 20 are not looked up.
+  const placeKey = (z, i) => {
+    const zone = i < 20 && resolveZone(z, fallback);
+    return zone ? zoneKey(zone) : `?${z.toLowerCase()}`;
+  };
+  const missed = [...new Set(asked.map(placeKey))].filter((k) => !shown.includes(k));
+  return { text: out.join("\n"), sources: [], shown, missed, ...(missed.length ? {} : { exact: true }) };
 }

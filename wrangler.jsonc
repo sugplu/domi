@@ -106,6 +106,13 @@
     // it too while the day and the person's share have room. Anything else: only hard questions, as before.
     // Rest it for one deploy with `--var STRONG_DEFAULT:off`.
     "STRONG_DEFAULT": "on",
+    // The home engine (README, "The home engine"; src/home.js): "on", with the Worker SECRET HOME_KEY set, lets the
+    // operator's own computer answer plain questions when Workers AI fails or a daily limit is used up. Anything
+    // else: never. At most HOME_DAILY answers a day, HOME_PERSON_DAILY for one person (an IPv6 /56 twice that, a /48
+    // three times, and everyone on the onion address together three times).
+    "HOME_ENGINE": "on",
+    "HOME_DAILY": "300",
+    "HOME_PERSON_DAILY": "30",
     // Domi over Tor (README, "Domi over Tor"; src/onion.js). A request is an onion request only when it carries the
     // onion mirror's key, the Worker SECRET ONION_KEY (never a var: `npx wrangler secret put ONION_KEY`); without
     // the secret no request is one. Onion requests share one pool: ONION_DAILY_USD a day and, like one IPv6 /48,

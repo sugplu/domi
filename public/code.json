@@ -10,14 +10,14 @@
   {
    "path": "/anonymous",
    "file": "public/anonymous.html",
-   "bytes": 16246,
-   "sha256": "54b703147441431a0a731571d2bfded0a5fb6f04b46c9b95af1e6db296547b52"
+   "bytes": 16428,
+   "sha256": "ac00462c7b551411952db6dca1d2544a735254c41b9de512f0cc5a7881d27e0b"
   },
   {
    "path": "/buddy",
    "file": "public/buddy.html",
    "bytes": 3409,
-   "sha256": "b9c566426ae84646c85bfb0fa2f81d8d9d3c722040f3ab80a50d3add7e20560c"
+   "sha256": "f4cea3f045af659eb3b33725eb9a0e857abd286748a3d0e0cf9cdc2b49a58cd5"
   },
   {
    "path": "/code",
@@ -113,19 +113,19 @@
    "path": "/",
    "file": "public/index.html",
    "bytes": 13940,
-   "sha256": "93158330883cdde21eaeb7b7dd8663537ddc0cbb43f491154b79aeb8928c0d68"
+   "sha256": "e19f80f7748a87ce851d35c2f863fe688de3b80c31bc3e454081bdb1803a15ef"
   },
   {
    "path": "/js/app.js",
    "file": "public/js/app.js",
-   "bytes": 58984,
-   "sha256": "179ff349eb5d84934d41bd95a52835cb7b2cb97562382e6080c3ef277690080b"
+   "bytes": 59236,
+   "sha256": "0689d520b8a48320104356e869edcc6ade827195da66df98f9d7acacabf00fae"
   },
   {
    "path": "/js/buddy.js",
    "file": "public/js/buddy.js",
-   "bytes": 6425,
-   "sha256": "2e9a187462df8029be723b4a3c31d6b607d4b2b83a54e5e761c36cb8e10119b3"
+   "bytes": 6624,
+   "sha256": "d4159d72f91d29aa0839726f1672679d2c6451342971b070c2a4ade2f394c291"
   },
   {
    "path": "/js/buddyapps.js",
@@ -196,8 +196,8 @@
   {
    "path": "/js/private.js",
    "file": "public/js/private.js",
-   "bytes": 5535,
-   "sha256": "df06daa66a4c0211c2a4961495feba78664856486d7fe205eaafd5626253a343"
+   "bytes": 5624,
+   "sha256": "d2f14b2682a9f8c2f09f7b3e7251efb164fd4d7d8559e851a8d4a06a2dc2c10e"
   },
   {
    "path": "/js/search.js",
@@ -232,8 +232,8 @@
   {
    "path": "/js/ui.js",
    "file": "public/js/ui.js",
-   "bytes": 40409,
-   "sha256": "aeed45b7d7468d3df039af175cf70c177be70464172a91fe91920c2f9ae6efa7"
+   "bytes": 40579,
+   "sha256": "9877df43a1670a56eee482e6fe8996f2d2f0e4af6ece6856691287cf95e87ef5"
   },
   {
    "path": "/manifest.webmanifest",
@@ -250,14 +250,14 @@
   {
    "path": "/privacy",
    "file": "public/privacy.html",
-   "bytes": 26190,
-   "sha256": "900c29425c3db0f1881db1b2424eb1be4d8a7d5d47120678d6d602277ce1737b"
+   "bytes": 27868,
+   "sha256": "0c6881ef952509115dfa17f36fe02fa1e65ea43d7b9e65403f7fd8fb3e2e2bcb"
   },
   {
    "path": "/private",
    "file": "public/private.html",
    "bytes": 9290,
-   "sha256": "1be06940992cfe7cfd54bc1d6e7dfc024308892381a5eb604089cd08ce9a1af5"
+   "sha256": "19b187d1d9d873c26b9591b23eca218ae38825089a35c2d43770aa22e66a513d"
   },
   {
    "path": "/robots.txt",
@@ -275,7 +275,7 @@
    "path": "/study",
    "file": "public/study.html",
    "bytes": 11364,
-   "sha256": "ce0dcb7f19dd8ca38748717ec1764f9130bf1be3a8844f8a69df215aac50e381"
+   "sha256": "cbedba530c11723bb44549d4430e666c40b6183079358a0c1cd732b8def40b77"
   },
   {
    "path": "/terms",

@@ -3,7 +3,7 @@
 // where it is open (the server takes an id from its own list and nothing else: src/buddy.js). Nothing is kept:
 // the chat lives in this page's memory and is gone when the panel's app is closed or reloaded.
 import { renderMarkdown } from "./markdown.js";
-import { $, el, streamChat, renderSources, renderProof } from "./ui.js";
+import { $, el, streamChat, renderSources, renderProof, byLine } from "./ui.js";
 import { sendOnEnter } from "./sendkey.js";
 import { buddyApp } from "./buddyapps.js";
 
@@ -135,6 +135,8 @@ function start() {
     paint();
     view.turn.classList.toggle("err", !!msg.error);
     renderProof(view.proof, msg.error ? null : msg.proof);
+    // The panel names no model, but it does say when the backup engine wrote the answer (src/home.js; /privacy#backup).
+    if (msg.home && !msg.error) view.proof.append(` ${byLine(msg)}`);
     messages.push(msg);
     down();
   }

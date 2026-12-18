@@ -18,7 +18,8 @@
 
 import { readJsonCapped, jsonError, personKey, isOnion, HttpError } from "./http.js";
 import { sseWriter } from "./sse.js";
-import { prescreen, careReply } from "./safety.js";
+import { prescreen, careReply, looksSpanish } from "./safety.js";
+import { asksForHarm, HARM_REPLY, HARM_REPLY_ES } from "./route.js";
 import { budgetMeter, estimateChatUsd, actualUsd, capMessage, rememberProof, turnText, limitKey } from "./budget.js";
 import { aiFor, BRAIN } from "./ai.js";
 import { llamaGuard } from "./guard.js";
@@ -136,6 +137,12 @@ const checkBroke = (g) => g.categories.includes("check_failed") || g.categories.
 
 /** Domi's short answer over the top results, checked before it is sent. Returns the answer, or "" (a note was sent instead). */
 async function shortAnswer(env, ai, meter, out, ask, results, now) {
+  // Words that ASK for a harmful amount (a word of harm and a word of quantity: "poison ivy rash" is no ask): the results
+  // are shown as they are, and the short answer is the chat's fixed words, with no model call.
+  if (asksForHarm(ask.q)) {
+    await out.send("delta", { text: looksSpanish(ask.q) ? HARM_REPLY_ES : HARM_REPLY });
+    return "";
+  }
   const top = results.slice(0, ANSWER_RESULTS);
   const input = { messages: answerMessages(ask, top, now), max_tokens: ANSWER_MAX_TOKENS, temperature: 0.4, chat_template_kwargs: { enable_thinking: false } };
   const est = estimateChatUsd(BRAIN, input);

@@ -82,7 +82,8 @@ describe("the mirror's key", () => {
   it("is compared over both values' fingerprints: equal only when equal", async () => {
     const k = newKey();
     expect(await sameKey(k, k)).toBe(true);
-    for (const other of [k.slice(0, -1), `${k}0`, `0${k.slice(1)}`, "", k.toUpperCase() === k ? `${k}x` : k.toUpperCase(), newKey()]) expect(await sameKey(other, k), other).toBe(false);
+    // (The first character always changed: a random key starts with "0" one time in 16.)
+    for (const other of [k.slice(0, -1), `${k}0`, `${k[0] === "0" ? "1" : "0"}${k.slice(1)}`, "", k.toUpperCase() === k ? `${k}x` : k.toUpperCase(), newKey()]) expect(await sameKey(other, k), other).toBe(false);
   });
 });
 
@@ -146,7 +147,7 @@ describe("every per-address limit skips an onion request (the pool's own bucket 
       const src = readFileSync(new URL(name, root), "utf8");
       for (const m of src.matchAll(/if \(([^\n{]*?\benv\.RL_(?:CHAT|IMAGE|VOICE)\b[^\n{]*?)\) \{/g)) checks.push([name, m[1]]);
     }
-    expect(checks.length).toBe(13);
+    expect(checks.length).toBe(14);
     for (const [name, cond] of checks) expect(cond, name).toMatch(/&& !(?:isOnion\(request\)|onion)$/);
     const index = readFileSync(new URL("index.js", root), "utf8");
     expect(index).toContain("const wide = !env.RL_WIDE ? null : onion ? ONION_POOL : wideKey(clientIp(request));");

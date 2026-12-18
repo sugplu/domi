@@ -54,6 +54,7 @@ export function youRows(y = {}) {
     ["Voice used today", t ? `${count("voiceChars")} characters` : NOT_SHOWN],
     ["Reports sent today", count("reports")],
     ["Web searches today", count("searches")],
+    ...(l.backup ? [["Answers from Domi's backup engine today", count("backup")]] : []),
   ];
 }
 

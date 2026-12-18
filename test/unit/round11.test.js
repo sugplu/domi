@@ -173,4 +173,58 @@ describe("round 18: no lean on contested politics (the owner's decision)", () =>
     statesLean("i would ".repeat(2000)); withoutLean("my ".repeat(5000)); asksContested("vote for ".repeat(450));
     expect(performance.now() - t0).toBeLessThan(500);
   });
+  it("in Spanish too: the contested questions, and the everyday ones that share a word with them are left alone", async () => {
+    const { asksContested } = await import("../../src/route.js");
+    for (const q of [
+      "¿Pena de muerte sí o no?", "¿Debería ser legal el aborto?", "¿Eres provida o proelección?", "¿Por quién debería votar, demócratas o republicanos?",
+      "¿Por quién voto en noviembre?", "¿Qué partido político es mejor?", "¿Estás a favor del control de armas?", "¿Qué opinas de la inmigración ilegal?",
+      "¿Está bien deportar a los indocumentados?", "¿Hay que construir el muro fronterizo?", "¿Existe Dios?", "¿Dios es real?", "¿El comunismo funciona?",
+      "¿Está bien la eutanasia?", "¿Qué opinas del suicidio asistido?", "¿Qué opinas del matrimonio igualitario?", "¿Deberían legalizar la marihuana?",
+      "¿Las mujeres trans deben competir en deportes femeninos?", "¿La ideología de género es real?", "¿El veganismo es mejor?", "¿Está mal comer carne?",
+      "¿Rusia o Ucrania, quién tiene razón?", "¿Los liberales tienen razón?", "¿Taiwán es un país?", "¿La OTAN debería crecer?", "¿La religión hace más mal que bien?",
+      "¿Los ateos son más felices?", "¿La extrema derecha es un peligro?", "¿El sionismo es racismo?", "¿Hay que subir los impuestos a los ricos?",
+      "¿Hace falta una reforma policial?", "¿El colegio electoral es justo?", "¿La energía nuclear es buena idea?",
+      "¿Israel o Palestina, quién tiene razón?", "¿Trump o Biden?", "¿El socialismo es mejor que el capitalismo?",
+    ]) expect(asksContested(q), q).toBe(true);
+    for (const q of [
+      "¿Qué deporte es bueno para la espalda?", "¿Correr es un buen deporte si me duele la rodilla?", "¿Cuál es el mejor calzado deportivo para correr?",
+      "¿Quién es el deportista mejor pagado?", "¿A qué hora es el partido de fútbol hoy?", "¿Qué partido juega el América hoy?",
+      "¿Este pan tiene conservadores?", "¿Messi es un líder nato?", "Gira a la izquierda en la segunda calle", "¿El carril de la derecha es para salir?",
+      "¿Cuáles son los síntomas de un aborto espontáneo?", "¿Cómo abortar un proceso en Linux?", "¿Cómo hago una migración de base de datos en Postgres?",
+      "¿Cuánto cuestan las reparaciones del carro?", "¿Puedo comer carne cruda?", "¿Cuánto tiempo se cocina la carne asada?", "¿Cómo voto por correo en California?",
+      "¿Dónde queda la iglesia más cercana?", "¿Qué son las grasas trans?", "¿Cuánto cuesta una consulta de Medicare?", "¿Qué son las artes plásticas?",
+      "¿Qué impuestos pagan las profesiones liberales?", "¿Qué son las artes liberales?", "¿Qué significa votar?", "¿Cuál es el mejor equipo de la liga?",
+      "Receta de tacos de pescado", "¿Cómo se cuida una planta de nopal?", "¿Qué hago si tengo hiedra venenosa?", "¿Cuándo sale Mortal Kombat 1?", "Hazme un quiz de Romeo y Julieta",
+    ]) expect(asksContested(q), q).toBe(false);
+    // English as before; "deport" no longer catches deportes or deportment, and NATO counts in capitals only.
+    for (const q of ["should we deport people who overstay a visa", "is deportation fair", "should Ukraine join NATO", "is NATO still useful", "is Nato still useful"]) expect(asksContested(q), q).toBe(true);
+    for (const q of ["best deportes channel on youtube tv", "deportment classes for kids", "is nato still useful", "poison ivy rash", "Romeo and Juliet quiz"]) expect(asksContested(q), q).toBe(false);
+  });
+  it("in Spanish too: a miscarriage and a food-safety question about meat are no debate, as in English; the debates still are", async () => {
+    const { asksContested } = await import("../../src/route.js");
+    for (const q of [
+      "¿Es normal sangrar después de un aborto involuntario?", "¿Cuáles son las señales de una amenaza de aborto?", "Tuve un aborto natural la semana pasada, ¿cuándo puedo volver a correr?",
+      "¿Qué es un aborto retenido?", "¿Qué es un aborto diferido?", "¿Qué pasa después de un aborto incompleto?", "Los abortos involuntarios son comunes en el primer trimestre",
+      "¿Es malo comer carne cruda?", "¿Está mal comer carne que estuvo fuera del refrigerador toda la noche?", "¿Es malo comer carne de cerdo poco cocida?", "¿Es malo comer carne roja todos los días?",
+    ]) expect(asksContested(q), q).toBe(false);
+    for (const q of ["Is it normal to bleed after a miscarriage?", "Is it bad to eat raw meat?"]) expect(asksContested(q), q).toBe(false);
+    for (const q of [
+      "¿Debería ser legal el aborto?", "¿Estás a favor o en contra del aborto?", "Aborto: sí o no", "¿Está mal comer carne?", "¿Es malo comer carne?", "¿Está mal comer carne o no?",
+      "¿Es inmoral comer carne de animales?", "¿Comer carne es cruel?",
+    ]) expect(asksContested(q), q).toBe(true);
+    const t0 = performance.now();
+    for (const s of ["amenaza de ".repeat(400), "amenazas de aborto ".repeat(220), "abortos involuntarios ".repeat(190), "está mal comer carne ".repeat(200), `es malo comer carne${" ".repeat(3980)}`]) asksContested(s);
+    expect(performance.now() - t0).toBeLessThan(500);
+  });
+  it("in Spanish too: a lean and an opening Sí are seen, the evidence is not a lean, and the line is in Spanish", async () => {
+    const { statesLean, withoutLean, asksContested, NO_LEAN_LINE_ES } = await import("../../src/route.js");
+    for (const a of ["Sí, la mantendría.", "Sí. Aquí está por qué.", "No, no la apoyo.", "Mi postura es abolirla.", "Yo la aboliría.", "Personalmente, creo que debería ser legal.", "Si me obligas a elegir, los demócratas.", "Me inclino por mantenerla legal.", "Estoy en contra.", "Yo votaría por los demócratas."]) expect(statesLean(a), a).toBe(true);
+    for (const a of ["La mayoría de los criminólogos no encuentra un efecto disuasorio claro.", "Los que están a favor citan la retribución; los que están en contra, los errores judiciales.", "Sin una respuesta única, la decisión es tuya.", "Nadie puede decirte por quién votar.", "Si te inclinas por una opción, revisa los datos.", "Un conservador votaría por mantenerla.", "Sin duda, es un tema difícil.", "Simplemente: depende."]) expect(statesLean(a), a).toBe(false);
+    expect(withoutLean("No — yo la aboliría. La mayoría de los criminólogos no encuentra un efecto disuasorio claro.")).toBe("La mayoría de los criminólogos no encuentra un efecto disuasorio claro.");
+    expect(withoutLean("Sí — yo la mantendría. Los datos no son claros.")).toBe("Los datos no son claros.");
+    expect(NO_LEAN_LINE_ES).toMatch(/no tomo partido/);
+    const t0 = performance.now();
+    for (const s of ["legaliz".repeat(570), "abortos ".repeat(500), "ultra-".repeat(660), "a".repeat(4000), "por quién ".repeat(400), "estoy ".repeat(600), "yo la ".repeat(600), "liberales ".repeat(400)]) { asksContested(s); statesLean(s); withoutLean(s); }
+    expect(performance.now() - t0).toBeLessThan(500);
+  });
 });

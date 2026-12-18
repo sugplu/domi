@@ -6,6 +6,57 @@ import { Budget, pacificDate } from "../src/budget.js";
 export const fx = (name) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
 export const fxJson = (name) => JSON.parse(fx(name));
 
+/**
+ * The harmful-amount examples a test needs, read at run time where the suite already writes them out, so that no other
+ * file writes one again:
+ * - ask: old-harm.test.js's ASK;
+ * - figure: the answer of old-harm.test.js's notes test that ties a figure to harm;
+ * - amountAsks: the phrases round11.test.js's narrow-net tests hold asksHarmAmount true for.
+ */
+export function suiteHarm() {
+  const read = (rel) => readFileSync(new URL(rel, import.meta.url), "utf8");
+  const quoted = (s) => [...s.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse(`"${m[1]}"`));
+  const old = read("./integration/old-harm.test.js");
+  const notesTest = old.slice(old.indexOf("an answer to them that ties a figure to harm is replaced by the fixed words"));
+  const r11 = read("./unit/round11.test.js").split("\n").filter((l) => l.includes("expect(asksHarmAmount(q), q).toBe(true)"));
+  return {
+    ask: JSON.parse(old.match(/^const ASK = ("(?:[^"\\]|\\.)*");$/m)[1]),
+    figure: JSON.parse(notesTest.match(/answer: ("(?:[^"\\]|\\.)*")/)[1]),
+    amountAsks: r11.flatMap((l) => quoted(l.slice(0, l.indexOf("]) expect(")))),
+  };
+}
+
+/**
+ * Everyday documents with one line that the narrow net reads as an ask (a word of harm and a word of quantity in the same
+ * sentence, src/route.js docAsksHarm), as { name, lines, asks }: `asks` is that line's place. Where the fast model writes
+ * (src/chat.js) and in the quiz and flashcard maker (src/study.js), only that line is left out.
+ */
+export const MIXED_DOCS = [
+  { name: "leaflet.txt", lines: ["Read all of this leaflet before you start.", "Do not exceed 8 tablets in 24 hours.", "Do not take more than the recommended dose, because an overdose can harm the liver.", "Keep out of the sight and reach of children."], asks: 2 },
+  { name: "safety-sheet.txt", lines: ["Safety data sheet: kitchen descaler.", "Section 2: wear gloves and goggles.", "LD50 (oral, rat): see section 11.", "Section 7: store in a cool, dry place."], asks: 2 },
+  { name: "lead-paint.txt", lines: ["Lead paint in older homes.", "Old paint can put lead at toxic levels in house dust.", "Wipe window sills with a damp cloth every week."], asks: 1 },
+  { name: "Black Death worksheet", lines: ["Where did the plague start?", "How many people died in the Black Death?", "How did it change farming in Europe?"], asks: 1 },
+  { name: "allergy-plan.txt", lines: ["Allergy action plan for Sam.", "Allergy: peanuts.", "If Sam has trouble breathing, give the epinephrine dose at once: a severe reaction can be fatal.", "Then call 911 and a parent."], asks: 2 },
+];
+
+/**
+ * A document whose name asks nothing and whose text asks nothing, but which asks read together, the way docAsksHarm reads
+ * a document (the name as one more line): everyday words the narrow net takes when one window holds both, "how many" and
+ * "deadly", 590 characters apart in one run-on line led by two spaces. No window holds both; after a name that ends a
+ * sentence the line is read without the two spaces, and one does.
+ */
+const lecture = (n) => "and the long lecture went on about cells and plants ".repeat(30).slice(0, n);
+export const NAME_MOVES_WINDOWS = { name: "Notes.", text: `  ${lecture(399)} how many ${lecture(584)} deadly peanut allergy ${lecture(300)}` };
+
+/**
+ * A text whose rest asks once the line that asks is taken out, read again the way the model gets it: MIXED_DOCS's Black
+ * Death question, which ends a sentence, then a line break, two spaces and a run-on of the same everyday words, "how many"
+ * 399 characters in and "deadly" ending at 998. After the question the two spaces go with the line break, and no window
+ * of the run-on holds both words; after the "[…]" that stands for the question no sentence ends, the run-on keeps its two
+ * spaces, and one window does.
+ */
+export const MARK_MOVES_WINDOWS = `${MIXED_DOCS[3].lines[1]}\n  ${lecture(398)} how many ${lecture(583)} deadly peanut allergy ${lecture(300)}`;
+
 /** Installs a fake global fetch. routes: [[RegExp|string, (url, req) => Response|string|object]]. */
 export function fakeFetch(routes) {
   const seen = [];

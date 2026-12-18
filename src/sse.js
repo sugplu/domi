@@ -25,11 +25,13 @@ export function sseWriter(writable, { signal } = {}) {
   const writer = writable.getWriter();
   let closed = false;
   let shown = "";
+  let chips = 0;
   writer.closed.catch(() => { closed = true; });
   signal?.addEventListener?.("abort", () => { closed = true; });
   const track = (event, data) => {
     if (event === "delta") shown += data?.text || "";
     else if (event === "retract") shown = data?.text || "";
+    else if (event === "sources") chips = data?.sources?.length || 0;
     else if (event === "error") shown = (shown ? shown + "\n\n" : "") + (data?.message || "Something broke.");
   };
   return {
@@ -58,6 +60,8 @@ export function sseWriter(writable, { signal } = {}) {
     },
     get closed() { return closed; },
     get text() { return shown; },
+    /** How many source chips the page shows now. */
+    get chips() { return chips; },
   };
 }
 

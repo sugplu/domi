@@ -4,6 +4,7 @@
 
 import { DurableObject } from "cloudflare:workers";
 import { ipKey, netKeys, ONION_POOL } from "./ip.js";
+import { HomeLine } from "./home.js";
 import { SEARCH_PREFIX, takeSearch, doneSearch, searchesOf } from "./search-quota.js";
 
 // Workers AI bills in neurons: $0.011 per 1,000 (developers.cloudflare.com/workers-ai/platform/pricing).
@@ -192,6 +193,20 @@ export class Budget extends DurableObject {
     this.ctx = ctx;
     this.env = env;
   }
+
+  // The home engine's line (src/home.js): only the object named HOME_OBJECT is ever asked these.
+  #homeLine = null;
+  #home() { return (this.#homeLine ||= new HomeLine(this.ctx, this.env)); }
+  fetch() { return this.#home().accept(); }
+  webSocketMessage(ws, data) { this.#home().message(ws, data); }
+  webSocketClose(ws) { this.#home().closed(ws); }
+  webSocketError(ws) { this.#home().closed(ws); }
+  homeOnline() { return this.#home().online(); }
+  homeOpen() { return this.#home().open(); }
+  homeRoom(o) { return this.#home().room(o); }
+  homeMine(o) { return this.#home().mine(o); }
+  homeAsk(o) { return this.#home().ask(o); }
+  homeCancel(id) { return this.#home().cancel(id); }
 
   async #person(who) {
     return (await this.ctx.storage.get(`who:${who}`)) || { usd: 0, chars: 0 };
@@ -469,6 +484,7 @@ export class Budget extends DurableObject {
    * counts, once the day is over (the day's spending totals stay).
    */
   async alarm() {
+    if (await this.#home().alarm()) return;
     this.pruneArmed = false;
     const now = Date.now();
     const old = [];

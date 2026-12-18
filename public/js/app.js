@@ -337,8 +337,9 @@ function fillTurn(view, msg, index) {
     again.type = "button";
     again.addEventListener("click", () => regenerate());
     view.acts.append(again);
-    // The fast model wrote this one: one tap asks the stronger model the same question.
-    if (msg.model === "gemma" && !msg.error && !msg.image && msg.content) {
+    // The fast model wrote this one: one tap asks the stronger model the same question. (Not under an answer of the
+    // backup engine: then the stronger model is what is resting.)
+    if (msg.model === "gemma" && !msg.home && !msg.error && !msg.image && msg.content) {
       const strong = el("button", "act strong", `${ICON.spark}<span>Stronger brain</span>`);
       strong.type = "button";
       strong.title = "Ask the stronger model the same question (slower, sharper, uses more of today's share)";
@@ -1329,7 +1330,9 @@ if (!questionInAddress() && !state.messages.length) input.focus({ preventScroll:
 // sent with max-age=30): a reload just after the switch must not hear an old "on".
 fetch("/api/budget", { cache: "no-store" }).then((r) => r.json()).then((b) => {
   if (b && b.open === false) {
-    note.textContent = "Domi's tapped out for today and back at midnight Pacific.";
+    note.textContent = b.backup === true
+      ? "Domi's main brain is resting until midnight Pacific. Its backup is answering plain questions, a bit slower."
+      : "Domi's tapped out for today and back at midnight Pacific.";
     note.classList.add("warn");
   }
   if (b?.canvas === "resting" && !canvasResting) {

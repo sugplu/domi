@@ -777,3 +777,32 @@ Never deploy `--env mock`. Think mode's DeepSeek model needs the Workers Paid pl
 and deploy. `curl -s https://domi.dominares.org/health` then says `"canvas":"resting"`. Pages open in a browser pick
 it up from the next answer (every chat answer says `canvas: "resting"`) and from `/api/budget` on their next load
 (cached for 30 s at most). Back on: deploy without the `--var` (the file says `"on"`).
+
+## The home engine
+When Workers AI fails or a daily limit is used up (the day's budget, or a person's or network's share), plain written
+questions can be answered by an open model on the operator's own computer. Off until the Worker secret `HOME_KEY` is
+set (32+ characters) and `HOME_ENGINE` is "on".
+- `src/home.js`: the line's door, the limits, the waiting line and the checks. `homeFits` in `src/chat.js` says which
+  questions may go; `homeSystemPrompt` in `src/persona.js` is what the model is told (no tools, no Canvas).
+- `home/connector.mjs`: runs on that computer (Node 22+), calls out over one WebSocket, and can only ask two local
+  servers: the answer model (127.0.0.1:7391) and Llama Guard 3 8B (127.0.0.1:7392). It writes no words anywhere, stops
+  the model when the person leaves, and clears both servers' memory after the last question (5 minutes and 1 minute).
+- Limits a day: `HOME_DAILY` answers in all (300), `HOME_PERSON_DAILY` for one person (30), twice that for an IPv6
+  /56, three times for a /48 and for everyone on the onion address together. Two answers are written at once, one for
+  any one person; four more questions wait up to 45 seconds; after that the page says the backup is busy.
+- In front of the small model: the word nets (English and Spanish, fixed words); then the safety model reads every
+  question the small model will read, in any language; then it reads the whole answer.
+- No verdict, an odd one, an unsafe one, a dropped line or a full day: nothing of the answer is sent. An answer the
+  cloud's own check refused is not asked for again at home. Not for Study, photos, documents, Think or builds.
+- llama.cpp's server needs three settings (measured 2026-12-16, build 12977):
+  - Llama Guard: `--no-prefill-assistant`, or it carries on the answer it is given instead of judging it. (`homeReply`
+    then finds no verdict, and no answer is sent.)
+  - Both: `--cache-ram 0`. By default it saves up to 8 GB of old prompts and keeps them even while it sleeps.
+  - Gemma: `--ctx-checkpoints 2`. The default keeps 32 saved states of 320 MB for each place.
+
+## Control codes typed as text
+`src/codes.js`. A model is told who is speaking with control codes (`<|eot_id|>`, `<turn|>`, DeepSeek's wide-barred ones),
+and the servers that run the models, Workers AI and llama.cpp alike, obey a code that somebody typed. So everything sent
+to any model goes through `plainCodes()`, in one place (`aiFor` in `src/ai.js`, and `src/home.js` for the home engine),
+which breaks each code with a space. The codes of every model Domi uses are in `test/fixtures/control-codes.json`, from
+the models' own files. **Changing a model: add its codes there first**; the test fails for any that gets through.

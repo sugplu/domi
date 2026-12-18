@@ -4,6 +4,7 @@
 // check itself fails, the request is refused.
 
 import { withTimeout, GUARD_MS } from "./sse.js";
+import { guardText } from "./codes.js";
 import { USD_PER_NEURON, PRICES, estimateTokens, IMAGE_INPUT_TOKENS } from "./budget.js";
 import { FUZZY_EXCLUDE } from "./fuzzy-exclusions.js";
 import { CONFUSABLE_READINGS } from "./lookalikes.js";
@@ -50,7 +51,7 @@ export function guardUsd(messages) {
  */
 export async function llamaGuard(ai, stub, messages, feature = "guard") {
   // Up to 8,000 characters of a question and 16,000 of an answer (the whole answer: see chat.js).
-  const msgs = messages.map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content || "").slice(0, m.role === "assistant" ? 16000 : 8000) }));
+  const msgs = messages.map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: guardText(String(m.content || "").slice(0, m.role === "assistant" ? 16000 : 8000)) }));
   const est = guardUsd(msgs);
   let id = null;
   if (stub) {
@@ -67,7 +68,9 @@ export async function llamaGuard(ai, stub, messages, feature = "guard") {
   } catch {
     return { safe: false, categories: ["check_failed"] };
   } finally {
-    if (stub && id) await stub.settle({ id, usd });
+    // A ledger that fails here must not lose the verdict (an "unsafe" must still be heard). A reservation that is never
+    // settled is counted at its estimate when it goes stale.
+    if (stub && id) await stub.settle({ id, usd }).catch(() => {});
   }
 }
 

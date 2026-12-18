@@ -8,6 +8,7 @@ import { budgetMeter, imageUsd, speakUsd, listenUsd, USD_PER_NEURON, capMessage,
 import { llamaGuard, imageRuleHit, imagePromptCheck, pictureCheck, minorLook, editRuleHit, mentionsMinor, personLikely, IMAGE_REFUSALS, MAX_SCREENED_PROMPT } from "./guard.js";
 import { prescreen } from "./safety.js";
 import { aiFor, BRAIN } from "./ai.js";
+import { plainCodes } from "./codes.js";
 import { ZW } from "./links.js";
 
 export const IMAGE_MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
@@ -221,7 +222,7 @@ export async function makeImage(env, { prompt, size = "square", photo = null, so
   let pic;
   try {
     const form = new FormData();
-    form.append("prompt", personLikely(words) ? dressed(p) : p);
+    form.append("prompt", plainCodes(personLikely(words) ? dressed(p) : p));
     form.append("width", String(w));
     form.append("height", String(h));
     if (photo) form.append("input_image_0", new Blob([photo.bytes], { type: photo.mime }), "input.jpg");

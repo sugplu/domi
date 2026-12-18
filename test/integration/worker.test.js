@@ -146,6 +146,62 @@ describe("POST /api/chat", () => {
     expect(math.at(-1).data).toEqual({ exact: true });
   });
 
+  it("'worked out exactly' only when the calculator, the converter or the clock really did: an answer around their error is from memory", async () => {
+    globalThis.fetch = fakeFetch([]);
+    const call = (name, args) => ({ choices: [{ message: { content: "", tool_calls: [{ id: "c1", type: "function", function: { name, arguments: JSON.stringify(args) } }] }, finish_reason: "tool_calls" }] });
+    const says = (content) => ({ choices: [{ message: { content }, finish_reason: "stop" }] });
+    /** The fast model's replies, one a round (the last one repeats). */
+    const steps = (...replies) => {
+      const AI = createMockAI();
+      const real = AI.run.bind(AI);
+      let n = 0;
+      AI.run = async (model, input) => (model.includes("gemma") && input.stream ? replies[Math.min(++n, replies.length) - 1] : real(model, input));
+      return AI;
+    };
+    const done = async (q, replies, more = {}) => (await readSse(await worker.fetch(chatRequest({ messages: [{ role: "user", content: q }], ...more }), fakeEnv({ AI: steps(...replies) }), ctx()))).at(-1).data;
+    for (const [q, name, args] of [
+      ["what is fifteen percent of eighty", "calculate", { expression: "fifteen percent of eighty" }],
+      ["how many meters is 3 smoots", "convert_units", { value: 3, from: "smoots", to: "m" }],
+      ["what time is it in narnia", "date_time", { timezone: "Narnia" }],
+      ["what time is it in five cities", "date_time", { timezone: "Tokyo, Paris, London, Berlin and Sydney" }],
+    ]) expect(await done(q, [call(name, args), says("Here you go.")]), `${name} ${JSON.stringify(args)}`).toEqual({ memory: true });
+    expect(await done("what time is it in four cities", [call("date_time", { timezone: "Tokyo, Paris, London and Berlin" }), says("Here you go.")])).toEqual({ exact: true });
+    // A failed sum and then one that worked: the answer stands on the one that worked.
+    expect(await done("what is fifteen percent of eighty", [call("calculate", { expression: "fifteen percent of eighty" }), call("calculate", { expression: "15% of 80" }), says("15% of 80 is 12.")])).toEqual({ exact: true });
+    // A clock call that gave no time for a place it was asked for keeps the whole answer from "worked out exactly", whatever
+    // else worked out exactly in it, unless a later clock call showed that place.
+    const calls = (...cs) => ({ choices: [{ message: { content: "", tool_calls: cs.map(([name, args], i) => ({ id: `c${i + 1}`, type: "function", function: { name, arguments: JSON.stringify(args) } })) }, finish_reason: "tool_calls" }] });
+    const fiveWith = (place) => ["date_time", { timezone: `Tokyo, Paris, London, Berlin and ${place}` }];
+    const five = fiveWith("Sydney");
+    for (const [what, replies] of [
+      ["Tokyo in the same round", [calls(five, ["date_time", { timezone: "Tokyo" }])]],
+      ["Tokyo in the next round", [calls(five), calls(["date_time", { timezone: "Tokyo" }])]],
+      ["the local time with it", [calls(five, ["date_time", { timezone: "" }])]],
+      ["a sum that worked", [calls(five, ["calculate", { expression: "2+2" }])]],
+      ["Narnia and Tokyo", [calls(["date_time", { timezone: "Narnia" }], ["date_time", { timezone: "Tokyo" }])]],
+      ["Sydney shown first, then left out", [calls(["date_time", { timezone: "Sydney" }]), calls(five)]],
+      // Another zone that only keeps the same time now is another place.
+      ["Melbourne after it", [calls(five), calls(["date_time", { timezone: "Australia/Melbourne" }])]],
+    ]) expect(await done("what time is it here and in five cities", [...replies, says("Here you go.")]), what).toEqual({ memory: true });
+    for (const [what, replies] of [
+      ["Sydney in the next round", [calls(five), calls(["date_time", { timezone: "Sydney" }])]],
+      ["Sydney after it in the same round", [calls(five, ["date_time", { timezone: "Australia/Sydney" }])]],
+      ["a place said twice", [calls(["date_time", { timezone: "Tokyo, Paris, London, Berlin and Tokyo" }])]],
+      // The same zone under another name or spelling shows the same place: the clock compares zones by their canonical
+      // name (src/tools/datetime.js, zoneKey), for a city it knows by name and for a zone typed out alike.
+      ["Buenos Aires, then America/Buenos_Aires", [calls(fiveWith("Buenos Aires")), calls(["date_time", { timezone: "America/Buenos_Aires" }])]],
+      ["Mumbai, then Asia/Calcutta", [calls(fiveWith("Mumbai")), calls(["date_time", { timezone: "Asia/Calcutta" }])]],
+      ["Seattle, then US/Pacific", [calls(fiveWith("Seattle")), calls(["date_time", { timezone: "US/Pacific" }])]],
+      ["Sydney, then australia/sydney", [calls(five), calls(["date_time", { timezone: "australia/sydney" }])]],
+      ["Sydney, then Australia/NSW in the same round", [calls(five, ["date_time", { timezone: "Australia/NSW" }])]],
+      ["Berlin said twice, spelled two ways", [calls(fiveWith("europe/berlin"))]],
+    ]) expect(await done("what time is it in five cities", [...replies, says("Here you go.")]), what).toEqual({ exact: true });
+    // Study the same.
+    const study = { mode: "study", skill: "math", grade: 5 };
+    expect(await done("what is half of a dozen", [call("calculate", { expression: "12/2" }), says("Half of a dozen is 6.")], study)).toEqual({ exact: true });
+    expect(await done("what is half of a dozen", [call("calculate", { expression: "half of a dozen" }), says("Half of a dozen is 6.")], study)).toEqual({ memory: true });
+  });
+
   it("weather 'here' without the person's tap: the location is not used, no weather request goes out, and the page is told to offer the button", async () => {
     globalThis.fetch = fakeFetch([["api.weather.gov", () => fxJson("nws-points.json")]]);
     const req = chatRequest({ messages: [{ role: "user", content: "What's the weather here?" }] });

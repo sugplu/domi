@@ -16,6 +16,7 @@ import { FRAME_PATH, frameResponse } from "./canvas.js";
 import { SECURITY_TXT_PATH, securityTxtResponse } from "./securitytxt.js";
 import { admitOnion, onionAddress, withOnionLocation } from "./onion.js";
 import { BUDDY_PATH, buddyResponse } from "./buddy.js";
+import { HOME_PATH, homeDoor, homeOpen } from "./home.js";
 
 export { Budget } from "./budget.js";
 
@@ -68,7 +69,9 @@ async function route(request, env, ctx) {
         const { success } = await env.RL_CHAT.limit({ key: `budget:${await limitKey(env, personKey(request))}` });
         if (!success) return jsonError(429, "slow_down", "Easy there. Try again in a few seconds.", { "retry-after": "10" });
       }
-      return json({ ok: true, open: await budgetOpen(env), canvas: canvasRuns(env) ? "on" : "resting" }, 200, { "cache-control": "public, max-age=30" });
+      // `backup`: the day's budget is used up, but the home engine is on the line and answers plain questions.
+      const open = await budgetOpen(env);
+      return json({ ok: true, open, canvas: canvasRuns(env) ? "on" : "resting", backup: (!open && (await homeOpen(env))) || undefined }, 200, { "cache-control": "public, max-age=30" });
     }
     if (path === "/api/brief" && get) {
       // Its own bucket per person; the parts are kept for a couple of minutes (brief.js).
@@ -113,6 +116,11 @@ export default {
     // The sealed box for what Domi wrote (src/canvas.js) is the one response with a policy of its own: stricter
     // about loading and connecting (nothing at all), and it may run inline script, inside a sandbox.
     if ((request.method === "GET" || request.method === "HEAD") && new URL(request.url).pathname === FRAME_PATH) return withOnionLocation(frameResponse(request), request, env);
+    // The home engine's line (src/home.js): a WebSocket, so it goes back as it is (a 101 can't be rewritten).
+    if (request.method === "GET" && new URL(request.url).pathname === HOME_PATH) {
+      const line = await homeDoor(request, env).catch(() => jsonError(500, "oops", "Something broke on my end."));
+      return line.status === 101 ? line : withSecurityHeaders(line);
+    }
     let res;
     try {
       res = await route(request, env, ctx);

@@ -113,6 +113,7 @@ export function applyChatEvent(msg, event, data, hooks = {}) {
   } else if (event === "by") {
     // Which model wrote the answer (the server's code says so, never the model itself).
     if (data?.model === "gemma" || data?.model === "deepseek") msg.model = data.model;
+    if (data?.home === true) msg.home = true;
     if (data?.strong === true) msg.strong = true;
     if (data?.strongOff === true) msg.strongOff = true;
   } else if (event === "error") {
@@ -155,6 +156,7 @@ export function proofLine(proof) {
 /** The line that names the model that wrote an answer. "" when the server did not say (an older answer, a canned line). */
 export function byLine(msg) {
   if (!msg || msg.error || msg.image || msg.brief) return "";
+  if (msg.home) return "Written by Gemma 4 on a computer Dominares owns: Domi's backup, for when its cloud AI is resting.";
   if (msg.model === "gemma") return "Written by Gemma 4, an open model that Cloudflare runs for Domi.";
   if (msg.model === "deepseek") return msg.strong ? "Written by DeepSeek V4.1 Flash, the stronger model Domi keeps for hard questions." : "Written by DeepSeek V4.1 Flash, Domi's reasoning model.";
   return "";

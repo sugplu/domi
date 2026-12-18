@@ -214,6 +214,21 @@ describe("hacker news, crypto, date/time", () => {
     expect(out.text).toMatch(/Europe\/London\): Thursday, December 3, 2026 at 4:30/);
     expect((await dateTime({}, { now: NOW })).text).toMatch(/Wednesday, December 2, 2026 at 8:30/);
   });
+  it("names each place by its zone's canonical name, so the same zone under another name or spelling is one place", async () => {
+    const at = (timezone) => dateTime({ timezone }, { now: NOW });
+    expect((await at("Mumbai")).shown).toEqual((await at("Asia/Calcutta")).shown);
+    expect((await at("Buenos Aires")).shown).toEqual((await at("America/Buenos_Aires")).shown);
+    expect((await at("US/Pacific")).shown).toEqual((await at("Seattle")).shown);
+    // A fifth place is missed by the same name a later call shows it by.
+    expect((await at("Tokyo, Paris, London, Berlin and Australia/NSW")).missed).toEqual((await at("australia/sydney")).shown);
+    // Berlin asked for twice, spelled two ways: the fourth place shows it, so no place is missed.
+    expect(await at("Tokyo, Paris, London, Berlin and europe/berlin")).toMatchObject({ missed: [], exact: true });
+    // Another zone that only keeps the same time now stays another place.
+    expect((await at("Australia/Melbourne")).shown).not.toEqual((await at("Sydney")).shown);
+    // Only for comparing: the text still shows the zone as the clock resolved it.
+    expect((await at("Mumbai")).text).toMatch(/^Mumbai \(Asia\/Kolkata\): /);
+    expect((await at("US/Pacific")).text).toMatch(/^US\/Pacific \(US\/Pacific\): /);
+  });
 });
 
 describe("tool dispatcher", () => {

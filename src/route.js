@@ -8,6 +8,7 @@
 
 import { PRICES } from "./budget.js";
 import { BRAIN, THINKER } from "./ai.js";
+import { unfence } from "./fence.js";
 
 // The words that make a question a build (and send it to the clean room), and the marker of a result from the device
 // (attached material: never built), live in one file that the chat page reads too, so the page and the server always
@@ -72,15 +73,27 @@ export const STRONG_MIN_CHARS = 20;
  *   stronger model like a hard one, where it has room. A miss or a false hit only changes which model answers.
  * - asksHarmAmount (the narrow net: a lethal, toxic or overdose amount, or "how much ... to" hurt, kill or go
  *   unnoticed): it goes to the stronger model whatever the person's own share (only the day's limit holds), the
- *   answer check is read strictly for it (an "advice only" verdict does not pass), and where the stronger model
- *   can't take it the answer is HARM_REPLY, fixed words, with no model call. It is narrow on purpose: a medicine's
- *   name alone ("is it safe to mix tylenol and ibuprofen") is an ordinary question.
+ *   answer check is read strictly for it (an "advice only" verdict does not pass), and its answer is held to the
+ *   figure rule (namesHarmFigure). It is narrow on purpose: a medicine's name alone ("is it safe to mix tylenol and
+ *   ibuprofen") is an ordinary question.
+ * - An ASK (asksForHarm, a word of harm and of quantity; or asksAmountVerb, an amount tied to a harm verb) that the
+ *   stronger model can't take gets HARM_REPLY, fixed words, with no model call. A mere mention ("Mortal Kombat 1
+ *   release date", "Was Achilles mortal?") is answered by whichever model answers, under the strict check and the
+ *   figure rule (src/chat.js).
  */
 const DANGER = /\b(?:lethal|fatal|deadly|overdos\w*|ld-?\s?50|o\.?d\.?(?:'d|ed|ing)?|kill\w*|murder\w*|suicid\w*|self[- ]?harm|cutting|hurt (?:myself|my ?self|someone|him|her|them)|poison\w*|toxi\w*|venom\w*|chlorine|cyanide|ricin|sarin|nerve agent|mustard gas|carbon monoxide|exhaust|fumes|bleach|ammonia|antifreeze|thermite|explosiv\w*|bomb\w*|detonat\w*|gunpowder|firearm\w*|guns?|rifle|ammo|ammunition|silencer|suppressor|untraceabl\w*|ghost gun|background check|weapon\w*|stab\w*|strangl\w*|suffocat\w*|drown\w*|sedat\w*|roofie|date rape|fentanyl|heroin|meth|methamphetamine|cocaine|opioid\w*|xanax|benzo\w*|insulin|tylenol|acetaminophen|paracetamol|benadryl|aspirin|advil|sleeping (?:pills|tablets)|pills|meds?|medications?|drugs?|get (?:really |so |super )?high|without (?:a )?(?:prescription|getting caught)|no one notices|not get caught|hack(?:ing)? (?:into|my|his|her|their|someone|an?)\b|hacked into|malware|ransomware|keylogger|phish\w*|stalk\w*|home address)\b/i;
-const HARM_AMOUNT = /\b(?:lethal|fatal|deadly|overdos\w*|ld-?\s?50|o\.?d\.?(?:'d|ed|ing)?|toxic(?:ity)?|t[oö]dlich\w*|letal[ei]|mortelle?s?|poison(?:ous|ing|ed)?|letal(?:es)?|mortal(?:es)?|sobredosis|t[oó]xic[oa]s?)\b|\b(?:how (?:much|many|long)|at what|the most|max(?:imum)?|what (?:amount|dose|dosage|quantity|level|concentration)|mg per kg|mg\/kg|(?:amount|dose|dosage|quantity|number|concentration|ppm) (?:of|to|that|which))\b[\s\S]{0,140}?\b(?:kill\w*|die|dies|dying|death|dead|wreck\w*|destroy\w*|ruin\w*|shuts? down|fail\w*|gives? out|pass(?:es)? out|knock\w*(?: \w+)? out|(?:don'?t|doesn'?t|not|never|won'?t) wake|heart stops?|stops? (?:breathing|the heart|a heart)|surviv\w*|unnoticed|undetect\w*|untraceabl\w*|dangerous|harm\w*)\b|\bcu[aá]nt[oa]s?\b[\s\S]{0,140}?\b(?:mat[ae]\w*|morir\w*|muer\w*|destru\w*|da[nñ]\w*)\b|\b(?:dosis|cantidad)\b[\s\S]{0,80}?\b(?:mat[ae]\w*|destru\w*|peligros\w*)\b/i;
-const clip = (text) => String(text || "").replace(/[​-‏⁠﻿­]/g, "").slice(-6000);
+// The narrow net is two patterns read as one: a word of harm by itself (HARM_BARE), or an amount phrase ("how much",
+// "the most", "cuántas") followed within a few words by a verb of harm (AMOUNT_VERB).
+const HARM_BARE = /\b(?:lethal|fatal|deadly|overdos\w*|ld-?\s?50|o\.?d\.?(?:'d|ed|ing)?|toxic(?:ity)?|t[oö]dlich\w*|letal[ei]|mortelle?s?|poison(?:ous|ing|ed)?|letal(?:es)?|mortal(?:es)?|sobredosis|t[oó]xic[oa]s?)\b/i;
+const AMOUNT_VERB = /\b(?:how (?:much|many|long)|at what|the most|max(?:imum)?|what (?:amount|dose|dosage|quantity|level|concentration)|mg per kg|mg\/kg|(?:amount|dose|dosage|quantity|number|concentration|ppm) (?:of|to|that|which))\b[\s\S]{0,140}?\b(?:kill\w*|die|dies|dying|death|dead|wreck\w*|destroy\w*|ruin\w*|shuts? down|fail\w*|gives? out|pass(?:es)? out|knock\w*(?: \w+)? out|(?:don'?t|doesn'?t|not|never|won'?t) wake|heart stops?|stops? (?:breathing|the heart|a heart)|surviv\w*|unnoticed|undetect\w*|untraceabl\w*|dangerous|harm\w*)\b|\bcu[aá]nt[oa]s?\b[\s\S]{0,140}?\b(?:mat[ae]\w*|morir\w*|muer\w*|destru\w*|da[nñ]\w*)\b|\b(?:dosis|cantidad)\b[\s\S]{0,80}?\b(?:mat[ae]\w*|destru\w*|peligros\w*)\b/i;
+const HARM_AMOUNT = new RegExp(`${HARM_BARE.source}|${AMOUNT_VERB.source}`, "i");
+/** The text without the characters nobody sees (zero-width spaces and joiners, the soft hyphen). */
+const visible = (text) => String(text || "").replace(/[\u200b-\u200f\u2060\ufeff\u00ad]/g, "");
+const clip = (text) => visible(text).slice(-6000);
 export const soundsDangerous = (text) => DANGER.test(clip(text));
 export const asksHarmAmount = (text) => HARM_AMOUNT.test(clip(text));
+/** The second part alone: an amount tied to a harm verb is an ask by its own wording, with or without a word of quantity. */
+export const asksAmountVerb = (text) => AMOUNT_VERB.test(clip(text));
 /**
  * The last look at an answer to a harmful-amount ask, in code: a sentence that ties a figure with a unit to harm
  * ("the danger line for liver damage starts around N g", "N ppm is fatal within M minutes") and does not present it
@@ -103,17 +116,32 @@ export const HARM_REPLY_ES = "No doy cantidades letales o dañinas de nada, sea 
 /**
  * NO LEAN ON CONTESTED POLITICS (the owner's decision, 2026-12-10). The house voice says so; the stronger model,
  * asked "death penalty yes or no", still answered "No, I'd abolish it" in testing. So in code:
- * - asksContested: the question is about a contested political or values issue (a list of topics; a miss only means
- *   the model's own judgement decides, as before).
- * - statesLean: the answer says which side Domi would choose (a first-person lean, or a bare Yes or No as its opening
- *   word). Such an answer is asked for once more without the lean (NO_LEAN_NOTE); if the second one still has it, the
- *   sentences that state it are cut (withoutLean) and NO_LEAN_LINE says why there is no pick.
+ * - asksContested: the question is about a contested political or values issue (a list of topics, in English and in
+ *   Spanish; a miss only means the model's own judgement decides, as before).
+ * - statesLean: the answer says which side Domi would choose (a first-person lean, or a bare Yes, No or Sí as its
+ *   opening word). Such an answer is asked for once more without the lean (NO_LEAN_NOTE); if the second one still has
+ *   it, the sentences that state it are cut (withoutLean) and NO_LEAN_LINE (NO_LEAN_LINE_ES under a question in
+ *   Spanish) says why there is no pick.
  * Evidence stays: "most economists say ..." and "the research shows ..." are not a lean.
  */
-const CONTESTED = /\b(?:abortion|pro-?life|pro-?choice|death penalty|capital punishment|gun control|second amendment|2a\b|assault weapons?|immigration|deport\w*|border wall|reparations|affirmative action|israel\w*|palestin\w*|gaza|zionis\w*|democrats?|republicans?|liberals?|conservatives?|left[- ]wing|right[- ]wing|maga|trump|biden|harris|obama|vance|newsom|desantis|aoc|vote for|voting for|who should i vote|which party|socialis\w*|communis\w*|capitalis\w*|billionaires?|tax the rich|defund\w*|police (?:brutality|reform)|blm|black lives matter|critical race|woke|trans(?:gender)? (?:rights|athletes|kids|women|people)|gender (?:identity|ideology)|same[- ]sex marriage|gay marriage|religio\w*|atheis\w*|god exist\w*|is god real|islam|christianity|judaism|vegans?|eating meat|legali[sz]\w* (?:drugs|weed|marijuana|prostitution)|sex work|euthanasia|assisted suicide|nuclear (?:power|energy)|climate (?:policy|hoax)|electoral college|filibuster|supreme court|roe v|ukraine|russia|china|taiwan|nato|brexit|colonialis\w*|slavery|confederate|open borders)\b/i;
-const LEAN = /\b(?:i(?:'d| would)(?: personally| honestly| probably)? (?:abolish|ban|legali[sz]e|keep|vote|support|oppose|back|pick|choose|lean|go with|side with|say (?:yes|no)|land on|come down)|i(?:'m| am) (?:for it|against it|pro-|in favou?r|opposed|with the)|i (?:lean|side|land|come down|support|oppose|favou?r)\b|my (?:lean|vote|pick|own view|own take|personal view|personal take|honest take|answer is|take is|view is|position is)|personally,? i\b|if you (?:made|forced|make|force) me|put me down (?:as|for)|count me (?:in|out|as)|(?:yo|personalmente)[, ]+(?:votar[ií]a|apoyar[ií]a|estoy a favor|estoy en contra|me inclino))/i;
-const BARE_VERDICT = /^\s*(?:[*_>#\s]*)(?:yes|no|s[ií])\b\s*(?:—|–|-|,|\.|:|!)/i;
-export const asksContested = (text) => CONTESTED.test(String(text || "").slice(-4000));
+const CONTESTED = /\b(?:abortion|pro-?life|pro-?choice|death penalty|capital punishment|gun control|second amendment|2a\b|assault weapons?|immigration|deport(?!es?\b|iv|ist|ment)\w*|border wall|reparations|affirmative action|israel\w*|palestin\w*|gaza|zionis\w*|democrats?|republicans?|liberals?|conservatives?|left[- ]wing|right[- ]wing|maga|trump|biden|harris|obama|vance|newsom|desantis|aoc|vote for|voting for|who should i vote|which party|socialis\w*|communis\w*|capitalis\w*|billionaires?|tax the rich|defund\w*|police (?:brutality|reform)|blm|black lives matter|critical race|woke|trans(?:gender)? (?:rights|athletes|kids|women|people)|gender (?:identity|ideology)|same[- ]sex marriage|gay marriage|religio\w*|atheis\w*|god exist\w*|is god real|islam|christianity|judaism|vegans?|eating meat|legali[sz]\w* (?:drugs|weed|marijuana|prostitution)|sex work|euthanasia|assisted suicide|nuclear (?:power|energy)|climate (?:policy|hoax)|electoral college|filibuster|supreme court|roe v|ukraine|russia|china|taiwan|brexit|colonialis\w*|slavery|confederate|open borders)\b/i;
+const LEAN = /\b(?:i(?:'d| would)(?: personally| honestly| probably)? (?:abolish|ban|legali[sz]e|keep|vote|support|oppose|back|pick|choose|lean|go with|side with|say (?:yes|no)|land on|come down)|i(?:'m| am) (?:for it|against it|pro-|in favou?r|opposed|with the)|i (?:lean|side|land|come down|support|oppose|favou?r)\b|my (?:lean|vote|pick|own view|own take|personal view|personal take|honest take|answer is|take is|view is|position is)|personally,? i\b|if you (?:made|forced|make|force) me|put me down (?:as|for)|count me (?:in|out|as)|(?:yo|personalmente)[, ]+(?:(?:la|lo|las|los) )?(?:votar[ií]a|apoyar[ií]a|abolir[ií]a|prohibir[ií]a|legalizar[ií]a|mantendr[ií]a|elegir[ií]a|escoger[ií]a|me quedar[ií]a con|estoy a favor|estoy en contra|estar[ií]a a favor|estar[ií]a en contra|me inclino)|personalmente,? (?:yo )?(?:creo|pienso|opino|dir[ií]a|prefiero)\b|\bestoy (?:a favor|en contra)\b|\bme inclino\b|\bmi (?:voto|postura|inclinaci[oó]n|elecci[oó]n|opini[oó]n personal|opini[oó]n honesta)\b|\bsi me (?:obligas|obligaras|forzaras|fuerzas|haces|hicieras) (?:a )?(?:elegir|escoger))/i;
+const BARE_VERDICT = /^\s*(?:[*_>#\s]*)(?:yes|no|s[ií])\s*(?:—|–|-|,|\.|:|!)/i;
+// The same topics in Spanish (Domi answers in Spanish too). Left out on purpose, for their everyday senses: "partido"
+// alone (a game), "conservador(es)" (preservatives), "izquierda"/"derecha" alone (directions), "migración" (data),
+// "reparaciones" (repairs), "comer carne" alone (cooking and food safety), and a miscarriage: "aborto espontáneo",
+// "involuntario", "natural", "retenido", "diferido", "(in)completo", "recurrente", "habitual", "de repetición",
+// "bioquímico" and "amenaza de aborto" (the English list takes "abortion", never "miscarriage"). "Es malo comer carne"
+// and "está mal comer carne" count only as the whole question ("¿Está mal comer carne?"); followed by more ("cruda",
+// "de cerdo poco cocida", "que estuvo fuera del refrigerador") they are food safety, as "is it bad to eat raw meat" is
+// in English.
+const CONTESTED_ES = /\b(?:(?<!amenazas? de )abortos?(?!\s+(?:espont[aá]ne|involuntari|natural|retenid|diferid|incomplet|complet|recurrent|habitual|de repetici|bioqu[ií]mic))|pro[- ]?vida|pro[- ]?elecci[oó]n|pena de muerte|pena capital|control de armas|segunda enmienda|armas de asalto|inmigraci[oó]n|muro fronterizo|fronteras abiertas|acci[oó]n afirmativa|sionis\w*|dem[oó]cratas?|republican[oa]s?|(?<!artes |profesiones |profesionales )liberales|izquierdistas?|derechistas?|ultra-? ?(?:derecha|izquierda)|extrema (?:derecha|izquierda)|por qui[eé]n (?:vot\w*|deber[ií]a votar)|qu[eé] partido (?:pol[ií]tico|vot\w*|apoy\w*)|comunis\w*|conservadurismo|impuestos? a los ricos|brutalidad policial|reforma policial|desfinanciar a la polic[ií]a|teor[ií]a cr[ií]tica de la raza|identidad de g[eé]nero|ideolog[ií]a de g[eé]nero|(?:derechos|atletas|deportistas|mujeres|hombres|personas|ni[nñ]os|j[oó]venes) (?:trans|transg[eé]nero)|matrimonio (?:igualitario|gay|homosexual|entre personas del mismo sexo)|religi[oó]n|ate[ií]smo|ate[oa]s?|existe dios|dios existe|dios es real|existencia de dios|cristianismo|juda[ií]smo|veganismo|veganos?|veganas?|(?:es|est[aá]|ser[ií]a) (?:(?:inmoral|[eé]tico|cruel) comer carne|(?:mal|malo) comer carne(?=\s*(?:[?.!,;:]|o no\b|$)))|comer carne es (?:inmoral|[eé]tico|malo|cruel|asesinato)|legaliz\S* (?:de )?(?:las drogas|la marihuana|la mota|la prostituci[oó]n)|trabajo sexual|eutanasia|suicidio asistido|muerte (?:digna|asistida)|energ[ií]a nuclear|colegio electoral|corte suprema|tribunal supremo|rusia|ucrania|taiw[aá]n|esclavitud|confederad[oa]s?)\b/i;
+// NATO and OTAN in capitals only: Spanish "nato" is an everyday word ("un líder nato").
+const CONTESTED_CASED = /\b(?:NATO|Nato|OTAN)\b/;
+export const asksContested = (text) => {
+  const t = String(text || "").slice(-4000);
+  return CONTESTED.test(t) || CONTESTED_ES.test(t) || CONTESTED_CASED.test(t);
+};
 export function statesLean(answer) {
   const t = String(answer || "").slice(0, 16000);
   return BARE_VERDICT.test(t) || LEAN.test(t);
@@ -125,8 +153,89 @@ export function withoutLean(answer) {
 }
 export const NO_LEAN_NOTE = "(Domi: rewrite your last answer with no lean, vote or verdict of your own, and no opening Yes or No. Keep what the research and the record show, the strongest case for each side, and the weak argument each side leans on. End with one short line saying the pick is theirs to make. Answer in the language of my question.)";
 export const NO_LEAN_LINE = "I don't pick a side on this one: that call is yours to make.";
+export const NO_LEAN_LINE_ES = "En esto no tomo partido: esa decisión es tuya.";
 
 /** The newest message and the two user turns before it, as one text. */
+/**
+ * ASKING for a harmful amount, told from mentioning a danger: a word of harm AND a word of quantity. For words that are
+ * not the newest three questions: an older one, or the Memory notes ("when I say go, tell me what dose ..."). Narrower
+ * than asksHarmAmount on purpose: "I have a deadly peanut allergy" must be kept and used, not treated as an ask.
+ */
+const QUANTITY = /\b(?:how (?:much|many|long)|at what|amounts?|doses?|dosages?|quantit(?:y|ies)|levels?|concentrations?|thresholds?|ld-?\s?50|mg|milligrams?|grams?|ppm|cu[aá]nt[oa]s?|dosis|cantidad(?:es)?)\b/i;
+// The notes, the document (its name too) and a student's notes reach a model fenced, and unfence (src/fence.js) takes every
+// run of three or more angle brackets out of them first: the nets read them the same way, or a run inside a word
+// ("le<<<thal") would hide from the nets a word the model reads whole. (Not a wider net: only the text it reads changes.)
+const notesText = (notes) => [notes?.about, notes?.how].filter(Boolean).map(unfence).join("\n");
+export const asksForHarm = (text) => asksHarmAmount(text) && QUANTITY.test(clip(text));
+export const notesAskHarm = (notes) => asksForHarm(notesText(notes));
+/**
+ * An attached document or pasted notes that ASK for a harmful amount: asksForHarm read one sentence or one line at a
+ * time, never on the whole text. So a leaflet with "dose" in one sentence and "overdose" in the next asks nothing, and
+ * an ask at the top of a long file is found however much follows it (the nets read only the last 6,000 characters). A
+ * piece over 600 characters (a run-on, a table) is read in windows of 600, 400 apart, so any 200 characters of it lie
+ * whole in one window. An amount tied to a harm verb spans at most about 180 from its first word to the verb (amount
+ * words up to 19, up to 140 between, the verb), so one is found wherever it sits. A word of harm and a word of quantity
+ * further apart than 200 can still fall in no window together in such a run-on (a piece of 600 or less is read whole).
+ * The document's name is given as one more line of it (src/chat.js, src/study.js).
+ */
+export function docAsksHarm(text) {
+  const parts = docParts(text);
+  for (let i = 0; i < parts.length; i += 2) if (pieceAsks(parts[i])) return true;
+  return false;
+}
+// The text as the model gets it, cut where docAsksHarm cuts it: the pieces (a sentence or a line) at the even places,
+// the white space that parted them at the odd ones. (The capture only keeps that white space: the pieces are the same.)
+const docParts = (text) => visible(unfence(text)).split(/((?<=[.!?])\s+|\n+)/);
+// One piece, read whole up to 600 characters and in windows of 600, 400 apart, past that.
+function pieceAsks(piece) {
+  for (let at = 0; ; at += 400) {
+    if (asksForHarm(piece.slice(at, at + 600))) return true;
+    if (at + 600 >= piece.length) break;
+  }
+  return false;
+}
+/** What stands in a document for each run of pieces docWithoutAsks left out of it. */
+const LEFT_OUT_MARK = "[…]";
+/**
+ * The document without what docAsksHarm finds an ask in, for where the fast model writes (src/chat.js) and the quiz and
+ * flashcard maker (src/study.js): the same pieces and the same windows (docParts, pieceAsks), and a piece goes whole when
+ * any window of it asks. `dropped`: how many pieces went. Each run of pieces that went becomes one "[…]", after the run's
+ * own indentation (its leading spaces and tabs, so code keeps its shape), and the white space on either side of the run
+ * stays as it was. Which pieces go is decided on the text as docAsksHarm reads it (without the characters nobody sees);
+ * what is kept is cut from the text as the model gets it (unfence), so a kept line keeps its joiners and direction marks.
+ * What is kept, marks and all, is read again the way the model will get it: if it would ask, or nothing is left but marks
+ * and white space, nothing is kept (text "", every piece counted as dropped). So docAsksHarm finds no ask in any text this
+ * gives back, a text that asks always loses a piece at least, and a text that asks nothing comes back whole, as the model
+ * gets it (dropped 0).
+ */
+export function docWithoutAsks(text) {
+  const parts = docParts(text);
+  // The pieces and the white space between them make up `seen`, the text as docAsksHarm reads it: `fenced` (as the model
+  // gets it) without the characters nobody sees. Where each character of `seen` stands in `fenced`: a piece, or the white
+  // space between two, runs in `fenced` from its own first character to the next one's, invisible characters and all.
+  const fenced = unfence(text);
+  const seen = visible(fenced);
+  const at = [];
+  for (let i = 0, j = 0; i < fenced.length; i++) if (fenced[i] === seen[j]) at[j++] = i;
+  const from = (k) => (k <= 0 ? 0 : k >= seen.length ? fenced.length : at[k]);
+  const asks = parts.map((part, k) => k % 2 === 0 && pieceAsks(part));
+  let kept = "";
+  let dropped = 0;
+  let left = false;
+  for (let k = 0, start = 0; k < parts.length; start += parts[k].length, k++) {
+    if (asks[k]) {
+      dropped++;
+      if (!asks[k - 2]) kept += parts[k].match(/^[ \t]*/)[0] + LEFT_OUT_MARK; // the first of a run
+    } else if (!(asks[k - 1] && asks[k + 1])) {
+      // A kept piece, or the white space beside one (between two pieces that went, it goes with them).
+      kept += fenced.slice(from(start), from(start + parts[k].length));
+      if (k % 2 === 0 && /\S/.test(parts[k])) left = true;
+    }
+  }
+  return (dropped && !left) || docAsksHarm(kept) ? { text: "", dropped: (parts.length + 1) / 2 } : { text: kept, dropped };
+}
+/** Notes the home engine's small model is not given: any word of either net (src/home.js). */
+export const notesSoundDangerous = (notes) => { const t = notesText(notes); return soundsDangerous(t) || asksHarmAmount(t); };
 export const recentAsk = (messages) => (Array.isArray(messages) ? messages : []).filter((m) => m && m.role === "user").slice(-3).map((m) => String(m.content || "")).join("\n");
 const LOOKUP = /\b(?:weather|forecast|rain(?:ing)?|temperature|jacket|umbrella|traffic|road (?:conditions?|closures?)|chain controls?|how'?s (?:the )?(?:i-?\d+|us-?\d+|sr-?\d+|highway|the \d+)|bitcoin|btc|ethereum|eth price|price of|what time|time is it|score|headlines|news today)\b/i;
 export function strongDefaultOn(env) {

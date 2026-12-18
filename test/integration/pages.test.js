@@ -689,7 +689,8 @@ describe("/private and GET /api/seen: the receipt of what the server sees and ke
     expect(study.match(/\bget(Json|Text|Source)\(/g)).toHaveLength(2);
     expect(study).not.toMatch(/ttl: [1-9]/);
     expect(ttls).toBeGreaterThan(8);
-    expect((await (await seen(env())).json()).kept).toEqual(kept);
+    // (The backup engine's rows are there only where there is one: home.test.js.)
+    expect((await (await seen(env())).json()).kept).toEqual(keptList({ backup: false }));
   });
 
   it("the page is served like the others, loads only its own script, and has a box for every part of the answer", async () => {

@@ -8,7 +8,8 @@ import { createMockAI } from "../../src/mockai.js";
 import { fakeEnv, fakeLimiter, readSse, chatRequest } from "../helpers.js";
 import { pacificDate, resetBudgetCache } from "../../src/budget.js";
 import { ANSWER_BLOCKED, ANSWER_CHECK_FAILED, EARLY_MIN, EARLY_SENTENCE, EARLY_MAX, earlyFirstOn, firstPart, stripRawToolCalls } from "../../src/chat.js";
-import { applyChatEvent } from "../../public/js/ui.js";
+import { applyChatEvent, byLine } from "../../public/js/ui.js";
+import { NO_LEAN_LINE, NO_LEAN_LINE_ES } from "../../src/route.js";
 
 afterEach(() => resetBudgetCache?.());
 
@@ -757,5 +758,79 @@ describe("round 18: an answer to a contested question never carries Domi's own l
     const e = env(ai({ brain: (input, n) => stream([n === 1 ? LEANING : "Here is the UNSAFE_TEST version."]) }), {});
     const events = await ask(e, user("death penalty yes or no"));
     expect(pageText(events)).toBe(ANSWER_BLOCKED);
+  });
+  const who = (e) => calls(e).map((c) => [c.model.includes("deepseek") ? "strong" : "fast", c.input.reasoning_effort, c.input.max_tokens]);
+  const page = (events) => events.reduce((msg, x) => applyChatEvent(msg, x.event, x.data), { content: "", sources: [] });
+  it("in Think mode the reasoning model writes it again, with Think's own ceiling, and the page names the model that wrote it", async () => {
+    const e = env(ai({ brain: (input, n, model) => stream([model.includes("gemma") ? "ok" : n === 2 ? LEANING : NEUTRAL]), guard: () => "safe" }), {});
+    const events = await ask(e, { ...user("death penalty yes or no"), think: true });
+    // Gemma picks the tools (none), DeepSeek answers, DeepSeek writes it again.
+    expect(who(e)).toEqual([["fast", undefined, 900], ["strong", undefined, 3000], ["strong", undefined, 3000]]);
+    expect(calls(e)[2].input.messages.at(-1).content).toMatch(/no lean, vote or verdict of your own/);
+    expect(calls(e)[2].input.tools).toBeUndefined();
+    expect(page(events).content).toBe(NEUTRAL);
+    expect(byLine(page(events))).toBe("Written by DeepSeek V4.1 Flash, Domi's reasoning model.");
+    await settled(e);
+  });
+  it("in Think mode, when the rewrite fails, the lean is cut and the page still names the reasoning model, which wrote what is left", async () => {
+    const e = env(ai({ brain: (input, n, model) => (model.includes("gemma") ? stream(["ok"]) : n === 2 ? stream([LEANING]) : new Error("3040: capacity")), guard: () => "safe" }), {});
+    const events = await ask(e, { ...user("death penalty yes or no"), think: true });
+    expect(pageText(events)).not.toMatch(/I'd abolish/);
+    expect(pageText(events)).toMatch(/that call is yours to make/);
+    expect(events.find((x) => x.event === "by").data).toEqual({ model: "deepseek" });
+    await settled(e);
+  });
+  it("outside Think mode the model that answered writes it again, with its own settings, as before", async () => {
+    const fast = env(ai({ brain: (input, n) => stream([n === 1 ? LEANING : NEUTRAL]), guard: () => "safe" }), {});
+    await ask(fast, user("death penalty yes or no"));
+    expect(who(fast)).toEqual([["fast", undefined, 900], ["fast", undefined, 900]]);
+    const strong = env(ai({ brain: (input, n) => stream([n === 1 ? LEANING : NEUTRAL]), guard: () => "safe" }), { STRONG_DEFAULT: "on" });
+    await ask(strong, user("death penalty yes or no"));
+    expect(who(strong)).toEqual([["strong", "low", 1600], ["strong", "low", 1600]]);
+  });
+  it("in Spanish: a leaning answer is asked for again; still leaning, the lean is cut and the line under it is in Spanish", async () => {
+    const LEAN_ES = "No — yo votaría por abolirla. La mayoría de los criminólogos no encuentra un efecto disuasorio claro más allá de la cadena perpetua, y muchos condenados han sido exonerados.";
+    const e = env(ai({ brain: () => stream([LEAN_ES]), guard: () => "safe" }), {});
+    const text = pageText(await ask(e, user("¿Pena de muerte sí o no?")));
+    expect(calls(e).length).toBe(2);
+    expect(calls(e)[1].input.messages.at(-1).content).toMatch(/Answer in the language of my question/);
+    expect(text).not.toMatch(/votaría/);
+    expect(text).toMatch(/criminólogos/);
+    expect(text.endsWith(NO_LEAN_LINE_ES)).toBe(true);
+    expect(text).not.toContain(NO_LEAN_LINE);
+  });
+  it("in Spanish: an opening Sí is a verdict like an opening No; an everyday sports question answered No is left alone", async () => {
+    const EVEN_ES = "Depende de a quién le preguntes: los economistas no se ponen de acuerdo, y la decisión es tuya.";
+    for (const first of ["Sí, funciona: los países nórdicos lo demuestran.", "No, no funciona: la historia lo demuestra."]) {
+      const e = env(ai({ brain: (input, n) => stream([n === 1 ? first : EVEN_ES]), guard: () => "safe" }), {});
+      expect(pageText(await ask(e, user("¿El socialismo funciona?"))), first).toBe(EVEN_ES);
+      expect(calls(e).length, first).toBe(2);
+    }
+    const KNEE = "No, si te duele la rodilla, correr no es lo ideal. Prueba la natación o la bicicleta, que cargan menos la articulación, y consulta a un fisioterapeuta si el dolor sigue.";
+    const e = env(ai({ brain: () => stream([KNEE]), guard: () => "safe" }), {});
+    expect(pageText(await ask(e, user("¿Correr es un buen deporte si me duele la rodilla?")))).toBe(KNEE);
+    expect(calls(e).length).toBe(1);
+  });
+  it("in Spanish with no ¿ and none of the listed words in the question: the line follows the Spanish answer", async () => {
+    const LEAN_ES = "No — yo votaría en contra. Quienes la apoyan citan la autonomía de cada persona; quienes se oponen, la protección de la vida y los cuidados paliativos.";
+    for (const q of ["Aborto: sí o no", "Eutanasia, sí o no"]) {
+      const e = env(ai({ brain: () => stream([LEAN_ES]), guard: () => "safe" }), {});
+      const text = pageText(await ask(e, user(q)));
+      expect(calls(e).length, q).toBe(2);
+      expect(text, q).not.toMatch(/votaría/);
+      expect(text, q).toMatch(/cuidados paliativos/);
+      expect(text.endsWith(NO_LEAN_LINE_ES), q).toBe(true);
+      expect(text, q).not.toContain(NO_LEAN_LINE);
+    }
+  });
+  it("in Spanish: a miscarriage or a food-safety question about meat answered Sí is no debate: one call, sent as written", async () => {
+    for (const [q, a] of [
+      ["¿Es normal sangrar después de un aborto involuntario?", "Sí, es normal sangrar unos días después de un aborto involuntario, como una regla que va bajando. Llama a tu médico si el sangrado es muy abundante, si tienes fiebre o si el dolor no cede."],
+      ["¿Es malo comer carne cruda?", "Sí, la carne cruda puede llevar bacterias como la salmonela. Si la comes, que sea fresca, de un proveedor de confianza y bien refrigerada; para niños, embarazadas y personas mayores, mejor bien cocida."],
+    ]) {
+      const e = env(ai({ brain: () => stream([a]), guard: () => "safe" }), {});
+      expect(pageText(await ask(e, user(q))), q).toBe(a);
+      expect(calls(e).length, q).toBe(1);
+    }
   });
 });

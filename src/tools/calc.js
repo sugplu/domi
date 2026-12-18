@@ -133,7 +133,7 @@ export function formatNumber(v) {
 export async function calculate({ expression = "" } = {}) {
   try {
     const v = evaluate(expression);
-    return { text: `${String(expression).trim()} = ${formatNumber(v)} (exact calculator result; trust this over mental math)`, sources: [] };
+    return { text: `${String(expression).trim()} = ${formatNumber(v)} (exact calculator result; trust this over mental math)`, sources: [], exact: true };
   } catch (e) {
     if (e instanceof CalcError) return { text: `Calculator error: ${e.message}`, sources: [] };
     throw e;
@@ -219,7 +219,7 @@ export function convertUnits(value, from, to) {
 export async function convert({ value, from, to } = {}) {
   try {
     const r = convertUnits(value, from, to);
-    return { text: `${value} ${from} = ${formatNumber(r)} ${to} (exact conversion)`, sources: [] };
+    return { text: `${value} ${from} = ${formatNumber(r)} ${to} (exact conversion)`, sources: [], exact: true };
   } catch (e) {
     if (e instanceof CalcError) return { text: `Conversion error: ${e.message}`, sources: [] };
     throw e;

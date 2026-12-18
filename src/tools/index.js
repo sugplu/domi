@@ -107,6 +107,10 @@ export function parseArgs(raw) {
  * - live: true when a source really answered (false for a failure, and for a tool that needs no source)
  * - source: the source's name for the "checked" line under the answer; asOf: the source's own time (ISO) if it gave one
  * - needArea: true when the tool wanted the visitor's area and the person has not shared it
+ * - exact: true when the calculator, the converter or the clock worked the answer out (never on their error text, and
+ *   never when a tool failed)
+ * - shown, missed: the clock's places, the zones it gave a time for and the places it was asked for and gave none, by
+ *   the zone's canonical name (src/tools/datetime.js, zoneKey), for the answer's "worked out exactly" (src/chat.js)
  */
 export async function runTool(name, args, ctx) {
   const f = Object.hasOwn(RUN, name) ? RUN[name] : null;
@@ -122,6 +126,9 @@ export async function runTool(name, args, ctx) {
       source: String(out?.source || "").slice(0, 60),
       asOf,
       ...(out?.needArea === true ? { needArea: true } : {}),
+      ...(out?.exact === true ? { exact: true } : {}),
+      ...(Array.isArray(out?.shown) ? { shown: out.shown.map(String) } : {}),
+      ...(Array.isArray(out?.missed) ? { missed: out.missed.map(String) } : {}),
     };
   } catch (e) {
     return { text: `The ${name} source failed just now (${e?.message || "error"}). Tell the user plainly and answer with what you know, marked as possibly out of date.`, sources: [], live: false };

@@ -4,7 +4,8 @@
 import { readJsonCapped, jsonError, json, personKey, isOnion, HttpError } from "./http.js";
 import { budgetMeter, estimateChatUsd, actualUsd, capMessage, limitKey } from "./budget.js";
 import { llamaGuard } from "./guard.js";
-import { prescreen } from "./safety.js";
+import { prescreen, looksSpanish } from "./safety.js";
+import { asksForHarm, docAsksHarm, docWithoutAsks, HARM_REPLY, HARM_REPLY_ES } from "./route.js";
 import { aiFor, BRAIN } from "./ai.js";
 import { parseImageDataUrl } from "./media.js";
 import { safeFetch, readCapped, LinkError } from "./tools/readlink.js";
@@ -159,15 +160,37 @@ export async function handleStudy(request, env, ctx = {}) {
   if (!topic && !notes && !doc && !photo) return jsonError(400, "bad_request", "Give me a topic, paste some notes, or add a photo or document.");
   const pre = prescreen(`${topic}\n${notes}`);
   if (pre) return jsonError(422, "refused", pre.kind === "care" ? STUDY_CARE : STUDY_BLOCKED);
+  // An ASK for a harmful amount in what the set would be made from (src/route.js): in the topic (read like a question) or
+  // in the document's name (read as one more line of it), the fixed words the Study chat gives, before any model is asked.
+  // In the notes and the document, read a sentence or a line at a time as the model gets them, only the pieces that ask
+  // are left out (docWithoutAsks: "[…]" stands where they were) and the set is made from the rest, read again as the
+  // model gets it; notes or a document with nothing else in them, or whose rest would still ask, get the fixed words. A
+  // set on something that only mentions a danger ("Romeo and Juliet", notes with "a deadly peanut allergy") is made as
+  // before. (The page has no place to say what was left out: a set says nothing of it.)
+  const refuse = () => jsonError(422, "refused", looksSpanish(topic || notes || doc?.text || "") ? HARM_REPLY_ES : HARM_REPLY);
+  if (asksForHarm(topic)) return refuse();
+  let notesIn = notes;
+  if (docAsksHarm(notes)) {
+    notesIn = docWithoutAsks(notes).text;
+    if (!notesIn.trim()) return refuse();
+  }
+  let docIn = doc;
+  if (doc && docAsksHarm(`${doc.name}\n${doc.text}`)) {
+    const rest = docWithoutAsks(doc.text).text;
+    // What is kept is read again with the name, as above: a name that asks still asks then.
+    if (!rest.trim() || docAsksHarm(`${doc.name}\n${rest}`)) return refuse();
+    docIn = { ...doc, text: rest };
+  }
   const ai = aiFor(env);
   if (!ai) return jsonError(503, "no_ai", "My brain isn't plugged in right now. Try again later.");
   const stub = budgetMeter(env, ctx.now, personKey(request));
-  const g = await llamaGuard(ai, stub, [{ role: "user", content: `${topic}\n${notes}`.trim() || "(a photo or document of class notes)" }], "study");
+  // (Llama Guard reads the notes as the model gets them.)
+  const g = await llamaGuard(ai, stub, [{ role: "user", content: `${topic}\n${notesIn}`.trim() || "(a photo or document of class notes)" }], "study");
   if (g.tappedOut) return jsonError(429, "tapped_out", capMessage(g.capReason));
   if (!g.safe) return jsonError(422, "refused", g.categories.includes("S11") ? STUDY_CARE : STUDY_BLOCKED);
 
   const count = Math.min(kind === "quiz" ? 10 : 30, Math.max(3, Number(body.count) || (kind === "quiz" ? 5 : 10)));
-  const text = `${kind === "quiz" ? QUIZ_FORMAT(count) : CARDS_FORMAT(count)}\nLevel: ${gradeLabel(body.grade)}.\n\n${sourceBlock({ topic, notes, doc })}${photo ? "\n\nThe photo shows the student's notes or textbook page: use what's in it." : ""}`;
+  const text = `${kind === "quiz" ? QUIZ_FORMAT(count) : CARDS_FORMAT(count)}\nLevel: ${gradeLabel(body.grade)}.\n\n${sourceBlock({ topic, notes: notesIn, doc: docIn })}${photo ? "\n\nThe photo shows the student's notes or textbook page: use what's in it." : ""}`;
   const user = photo ? [{ type: "text", text }, { type: "image_url", image_url: { url: photo.dataUrl } }] : text;
   const input = {
     messages: [{ role: "system", content: studySystemPrompt({ skill: "chat", grade: body.grade, now: ctx.now || new Date() }) }, { role: "user", content: user }],
